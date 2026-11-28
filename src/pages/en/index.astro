@@ -8,7 +8,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
   <title>testform - Declarative Test as Code Platform</title>
-  <meta name="description" content="Declarative test orchestration engine: zero mandatory SaaS servers and zero Test Drift. Manage your entire QA lifecycle directly in Git." />
+  <meta name="description" content="Declarative test orchestration engine: local-first, no mandatory SaaS servers, and built-in Drift Detection. Manage your QA lifecycle directly in Git." />
   
   <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
   <link rel="icon" type="image/x-icon" href={`${base}/favicon.ico`} />
@@ -51,6 +51,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     }
     ::-webkit-scrollbar {
       display: none;
+    }
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    [role="tab"]:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid #3b82f6;
+      outline-offset: 2px;
     }
   </style>
 
@@ -152,6 +160,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   </script>
 </head>
 <body class="bg-white dark:bg-surface font-body-md text-body-md text-slate-800 dark:text-on-surface antialiased selection:bg-blue-500/20 selection:text-blue-600 dark:selection:text-blue-400 transition-colors duration-200">
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-md focus:bg-blue-600 focus:text-white focus:font-semibold focus:shadow-lg"
+  >
+    Skip to main content
+  </a>
 
   <!-- ========================================== -->
   <!-- HEADER NAVIGATION                          -->
@@ -176,17 +190,20 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
       <!-- Right Header Actions: Pure Icons (GitHub, Theme Mode, Language) -->
       <div class="flex items-center gap-2">
-        <!-- GitHub Icon Link -->
+        <!-- GitHub Repository Icon Link -->
         <a
           class="flex items-center justify-center w-9 h-9 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
           href="https://github.com/fromeroc9/testform"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="GitHub Repository"
-          title="GitHub (v1.1.0)"
+          title="GitHub (v1.1.1)"
         >
-          <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor">
-            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="6" y1="3" x2="6" y2="15"></line>
+            <circle cx="18" cy="6" r="3"></circle>
+            <circle cx="6" cy="18" r="3"></circle>
+            <path d="M18 9a9 9 0 0 1-9 9"></path>
           </svg>
         </a>
 
@@ -242,8 +259,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           aria-label="Testform Extension for VS Code (Visual Studio Marketplace)"
           title="Testform Extension for VS Code (Available on Visual Studio Marketplace & Open VSX)"
         >
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" class="text-blue-600 dark:text-blue-400">
-            <path d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zm-5.146 14.861L10.826 12l7.178-5.448v10.896z"/>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-600 dark:text-blue-400" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
           </svg>
           <span class="hidden sm:inline font-mono">VS Code</span>
         </a>
@@ -254,6 +272,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           type="button"
           class="md:hidden flex items-center justify-center w-9 h-9 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
           aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
           title="Menu"
           onclick="toggleMobileMenu()"
         >
@@ -301,7 +321,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <!-- ========================================== -->
   <!-- MAIN CONTENT                               -->
   <!-- ========================================== -->
-  <main class="w-full pt-16 min-h-screen">
+  <main id="main-content" tabindex="-1" class="w-full pt-16 min-h-screen">
     <div class="flex flex-col w-full">
 
       <!-- ========================================== -->
@@ -325,7 +345,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           
           <!-- Description -->
           <p class="font-body-lg text-body-lg text-slate-600 dark:text-slate-300 max-w-3xl mb-space-xl">
-            Declarative test framework: zero mandatory SaaS servers and zero Test Drift. Manage your entire QA lifecycle, version every test suite as source code, and ensure immutable cryptographic traceability in every commit.
+            Declarative test framework with local and self-hosted backends, built-in Drift Detection, and Git-based versioning. Manage your QA lifecycle as source code with SHA-256 content hashes in every commit.
           </p>
 
           <!-- Official Global Installation Command Box -->
@@ -339,17 +359,17 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                 </span>
                 <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">Global Installation</span>
               </div>
-              <span class="font-label-sm text-label-sm text-slate-500 dark:text-slate-400 tracking-wider uppercase font-mono">v1.1.0 • verified</span>
+              <span class="font-label-sm text-label-sm text-slate-500 dark:text-slate-400 tracking-wider uppercase font-mono">v1.1.1 • GPL-3.0</span>
             </div>
             
             <!-- Terminal Command Box -->
             <div class="flex items-center justify-between gap-space-md bg-slate-900 text-slate-100 dark:bg-surface-container-low dark:text-on-surface px-space-md py-space-sm rounded-lg border border-slate-800">
               <div class="flex items-center gap-space-sm min-w-0 font-code-md text-code-md">
                 <span class="text-blue-400 select-none font-bold">&gt;</span>
-                <span class="truncate font-code-md" id="cli-command-text">npm i -g @fromeroc9/testform@beta</span>
+                <span class="truncate font-code-md" id="cli-command-text">npm i -g @fromeroc9/testform</span>
               </div>
               <button class="flex-shrink-0 flex items-center gap-space-xs px-space-sm py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-100 font-label-sm text-label-sm transition-all active:scale-95 cursor-pointer" id="copy-cli-btn" onclick="copyCliCommand()" type="button">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-400">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-400" aria-hidden="true">
                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                 </svg>
@@ -368,7 +388,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/80 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors font-medium shadow-xs"
               title="Install from Visual Studio Marketplace"
             >
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M23.15 2.587L18.21.21a1.494 1.494 0 0 0-1.705.29l-9.46 8.63-4.12-3.128a.999.999 0 0 0-1.276.057L.327 7.261A1 1 0 0 0 .326 8.74L3.899 12 .326 15.26a1 1 0 0 0 .001 1.479L1.65 17.94a.999.999 0 0 0 1.276.057l4.12-3.128 9.46 8.63a1.492 1.492 0 0 0 1.704.29l4.942-2.377A1.5 1.5 0 0 0 24 20.06V3.939a1.5 1.5 0 0 0-.85-1.352zm-5.146 14.861L10.826 12l7.178-5.448v10.896z"/></svg>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
               <span>VS Code Marketplace</span>
             </a>
             <a
@@ -386,24 +409,24 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <!-- Quick Metrics Counter Strip -->
           <div class="grid grid-cols-2 md:grid-cols-4 gap-space-md w-full max-w-4xl mt-space-xl pt-space-lg text-left">
             <div class="bg-slate-50 dark:bg-surface-container p-space-md rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
-              <div class="font-label-sm text-label-sm text-slate-500 dark:text-slate-400 uppercase">Test Drift</div>
-              <div class="font-headline-md text-headline-md text-blue-600 dark:text-blue-400 font-bold">0.0% Drift</div>
-              <div class="font-body-sm text-body-sm text-slate-600 dark:text-slate-400">Synced via Git SHA</div>
+              <div class="font-label-sm text-label-sm text-slate-500 dark:text-slate-400 uppercase">Drift Detection</div>
+              <div class="font-headline-md text-headline-md text-blue-600 dark:text-blue-400 font-bold">Git SHA Sync</div>
+              <div class="font-body-sm text-body-sm text-slate-600 dark:text-slate-400">Detects spec vs state changes</div>
             </div>
             <div class="bg-slate-50 dark:bg-surface-container p-space-md rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
-              <div class="font-label-sm text-label-sm text-slate-500 dark:text-slate-400 uppercase">Per-Seat Cost</div>
-              <div class="font-headline-md text-headline-md text-cyan-600 dark:text-cyan-400 font-bold">$0 / Dev</div>
-              <div class="font-body-sm text-body-sm text-slate-600 dark:text-slate-400">100% free local & CI runs</div>
+              <div class="font-label-sm text-label-sm text-slate-500 dark:text-slate-400 uppercase">License</div>
+              <div class="font-headline-md text-headline-md text-cyan-600 dark:text-cyan-400 font-bold">GPL-3.0</div>
+              <div class="font-body-sm text-body-sm text-slate-600 dark:text-slate-400">No Testform seat fees</div>
             </div>
             <div class="bg-slate-50 dark:bg-surface-container p-space-md rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
-              <div class="font-label-sm text-label-sm text-slate-500 dark:text-slate-400 uppercase">Immutable Ledger</div>
+              <div class="font-label-sm text-label-sm text-slate-500 dark:text-slate-400 uppercase">Content Hash</div>
               <div class="font-headline-md text-headline-md text-indigo-600 dark:text-indigo-400 font-bold">SHA-256</div>
-              <div class="font-body-sm text-body-sm text-slate-600 dark:text-slate-400">Tests sealed in Git commit</div>
+              <div class="font-body-sm text-body-sm text-slate-600 dark:text-slate-400">Detects content changes</div>
             </div>
             <div class="bg-slate-50 dark:bg-surface-container p-space-md rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
-              <div class="font-label-sm text-label-sm text-slate-500 dark:text-slate-400 uppercase">Setup Time</div>
-              <div class="font-headline-md text-headline-md text-slate-800 dark:text-white font-bold">&lt; 30 sec</div>
-              <div class="font-body-sm text-body-sm text-slate-600 dark:text-slate-400">Native CLI, zero server</div>
+              <div class="font-label-sm text-label-sm text-slate-500 dark:text-slate-400 uppercase">CLI Quick Setup</div>
+              <div class="font-headline-md text-headline-md text-slate-800 dark:text-white font-bold">Native CLI</div>
+              <div class="font-body-sm text-body-sm text-slate-600 dark:text-slate-400">Local &amp; CI runners supported</div>
             </div>
           </div>
         </div>
@@ -430,17 +453,17 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               </div>
               
               <!-- Lifecycle Step Selector Buttons -->
-              <div class="flex items-center gap-1 overflow-x-auto" id="lifecycle-btn-group">
-                <button class="px-space-sm py-1 rounded font-label-md text-label-md transition-all bg-[#242b3d] hover:bg-[#2d364d] text-slate-300" id="btn-phase-init" onclick="manualPhaseSelect('init')" type="button">
+              <div class="flex items-center gap-1 overflow-x-auto" id="lifecycle-btn-group" role="tablist" aria-label="Testform lifecycle phases">
+                <button class="px-space-sm py-1 rounded font-label-md text-label-md transition-all bg-[#242b3d] hover:bg-[#2d364d] text-slate-300" id="btn-phase-init" onclick="manualPhaseSelect('init')" type="button" role="tab" aria-selected="true" aria-controls="console-output-container" tabindex="0">
                   01 testform init
                 </button>
-                <button class="px-space-sm py-1 rounded font-label-md text-label-md transition-all bg-[#242b3d] hover:bg-[#2d364d] text-slate-300" id="btn-phase-plan" onclick="manualPhaseSelect('plan')" type="button">
+                <button class="px-space-sm py-1 rounded font-label-md text-label-md transition-all bg-[#242b3d] hover:bg-[#2d364d] text-slate-300" id="btn-phase-plan" onclick="manualPhaseSelect('plan')" type="button" role="tab" aria-selected="false" aria-controls="console-output-container" tabindex="-1">
                   02 testform plan
                 </button>
-                <button class="px-space-sm py-1 rounded font-label-md text-label-md transition-all bg-[#242b3d] hover:bg-[#2d364d] text-slate-300" id="btn-phase-apply" onclick="manualPhaseSelect('apply')" type="button">
+                <button class="px-space-sm py-1 rounded font-label-md text-label-md transition-all bg-[#242b3d] hover:bg-[#2d364d] text-slate-300" id="btn-phase-apply" onclick="manualPhaseSelect('apply')" type="button" role="tab" aria-selected="false" aria-controls="console-output-container" tabindex="-1">
                   03 testform apply
                 </button>
-                <button class="px-space-sm py-1 rounded font-label-md text-label-md transition-all bg-blue-600 text-white font-bold shadow-sm" id="btn-phase-diff" onclick="manualPhaseSelect('diff')" type="button">
+                <button class="px-space-sm py-1 rounded font-label-md text-label-md transition-all bg-blue-600 text-white font-bold shadow-sm" id="btn-phase-diff" onclick="manualPhaseSelect('diff')" type="button" role="tab" aria-selected="false" aria-controls="console-output-container" tabindex="-1">
                   04 testform diff
                 </button>
               </div>
@@ -452,17 +475,17 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               <!-- Left Pane: Real Spec File Explorer & Code (5 cols) -->
               <div class="lg:col-span-5 flex flex-col bg-[#0f131c]">
                 <!-- Spec File Tabs -->
-                <div class="flex bg-[#161b26] px-space-xs pt-1.5 gap-1 border-b border-slate-800 overflow-x-auto" id="file-tabs-container">
-                  <button class="px-space-sm py-1.5 rounded-t text-left font-code-sm text-code-sm transition-colors bg-[#0f131c] text-blue-400 font-semibold flex items-center gap-1.5 border-t-2 border-blue-500" id="tab-btn-testcase" onclick="manualEditorSelect('testcase')" type="button">
-                    <span class="material-symbols-outlined text-[14px]">description</span>
+                <div class="flex bg-[#161b26] px-space-xs pt-1.5 gap-1 border-b border-slate-800 overflow-x-auto" id="file-tabs-container" role="tablist" aria-label="Specification files">
+                  <button class="px-space-sm py-1.5 rounded-t text-left font-code-sm text-code-sm transition-colors bg-[#0f131c] text-blue-400 font-semibold flex items-center gap-1.5 border-t-2 border-blue-500" id="tab-btn-testcase" onclick="manualEditorSelect('testcase')" type="button" role="tab" aria-selected="true" aria-controls="editor-content-testcase" tabindex="0">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">description</span>
                     testcase.feature
                   </button>
-                  <button class="px-space-sm py-1.5 rounded-t text-left font-code-sm text-code-sm transition-colors text-slate-400 hover:text-slate-200 hover:bg-[#1c2230] flex items-center gap-1.5 border-t-2 border-transparent" id="tab-btn-testrun" onclick="manualEditorSelect('testrun')" type="button">
-                    <span class="material-symbols-outlined text-[14px]">play_circle</span>
+                  <button class="px-space-sm py-1.5 rounded-t text-left font-code-sm text-code-sm transition-colors text-slate-400 hover:text-slate-200 hover:bg-[#1c2230] flex items-center gap-1.5 border-t-2 border-transparent" id="tab-btn-testrun" onclick="manualEditorSelect('testrun')" type="button" role="tab" aria-selected="false" aria-controls="editor-content-testrun" tabindex="-1">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">play_circle</span>
                     testrun.feature
                   </button>
-                  <button class="px-space-sm py-1.5 rounded-t text-left font-code-sm text-code-sm transition-colors text-slate-400 hover:text-slate-200 hover:bg-[#1c2230] flex items-center gap-1.5 border-t-2 border-transparent" id="tab-btn-testplan" onclick="manualEditorSelect('testplan')" type="button">
-                    <span class="material-symbols-outlined text-[14px]">account_tree</span>
+                  <button class="px-space-sm py-1.5 rounded-t text-left font-code-sm text-code-sm transition-colors text-slate-400 hover:text-slate-200 hover:bg-[#1c2230] flex items-center gap-1.5 border-t-2 border-transparent" id="tab-btn-testplan" onclick="manualEditorSelect('testplan')" type="button" role="tab" aria-selected="false" aria-controls="editor-content-testplan" tabindex="-1">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">account_tree</span>
                     testplan.feature
                   </button>
                 </div>
@@ -470,7 +493,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                 <!-- Spec Syntax Viewer with Compliant Tags Only (@testcase/@testrun/@testplan and @tc-/@tr-/@tp-) -->
                 <div class="p-space-md font-code-sm text-code-sm overflow-x-auto min-h-[380px] bg-[#0a0e17] flex-1">
                   <!-- Content testcase.feature -->
-                  <pre class="text-slate-200 leading-relaxed" id="editor-content-testcase"><code><span class="text-slate-500"># features/todo.case.feature</span>
+                  <pre class="text-slate-200 leading-relaxed" id="editor-content-testcase" role="tabpanel" aria-labelledby="tab-btn-testcase" tabindex="0"><code><span class="text-slate-500"># features/todo.case.feature</span>
 <span class="text-blue-400 font-semibold">@testcase</span>
 <span class="text-cyan-300 font-bold">Feature:</span> TodoMVC Task Management
   As an application user
@@ -492,7 +515,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <span class="text-indigo-300 font-semibold">Then</span> the task status changes to completed</code></pre>
 
                   <!-- Content testrun.feature -->
-                  <pre class="text-slate-200 leading-relaxed hidden" id="editor-content-testrun"><code><span class="text-slate-500"># suites/sprint24.run.feature</span>
+                  <pre class="text-slate-200 leading-relaxed hidden" id="editor-content-testrun" role="tabpanel" aria-labelledby="tab-btn-testrun" tabindex="0"><code><span class="text-slate-500"># suites/sprint24.run.feature</span>
 <span class="text-blue-400 font-semibold">@testrun</span>
 <span class="text-blue-400 font-bold">@tr-001</span>
 <span class="text-cyan-300 font-bold">Feature:</span> Sprint 24 Regression Suite
@@ -509,7 +532,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <span class="text-indigo-300 font-semibold">*</span> set status = <span class="text-emerald-400 font-semibold">passed</span></code></pre>
 
                   <!-- Content testplan.feature -->
-                  <pre class="text-slate-200 leading-relaxed hidden" id="editor-content-testplan"><code><span class="text-slate-500"># plans/release_v1.plan.feature</span>
+                  <pre class="text-slate-200 leading-relaxed hidden" id="editor-content-testplan" role="tabpanel" aria-labelledby="tab-btn-testplan" tabindex="0"><code><span class="text-slate-500"># plans/release_v1.plan.feature</span>
 <span class="text-blue-400 font-semibold">@testplan</span>
 <span class="text-blue-400 font-bold">@tp-001</span>
 <span class="text-cyan-300 font-bold">Feature:</span> Release 1.0 Quality Plan
@@ -545,7 +568,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                 </div>
 
                 <!-- Dynamic Output Screen -->
-                <div class="p-space-md font-code-sm text-code-sm overflow-x-auto min-h-[380px] flex flex-col justify-between flex-1" id="console-output-container">
+                <div class="p-space-md font-code-sm text-code-sm overflow-x-auto min-h-[380px] flex flex-col justify-between flex-1" id="console-output-container" role="tabpanel" aria-labelledby="btn-phase-init" tabindex="0">
                   <div class="space-y-1.5 text-slate-200 leading-relaxed" id="console-dynamic-log">
                     <!-- Injected by JavaScript -->
                   </div>
@@ -572,7 +595,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                     <span class="text-cyan-400">~ 0 modified</span>
                     <span class="text-slate-400">- 0 drift</span>
                   </div>
-                  <span class="font-label-sm text-label-sm text-slate-400 font-mono">Deterministic Plan Engine • v1.1.0</span>
+                  <span class="font-label-sm text-label-sm text-slate-400 font-mono">Deterministic Plan Engine • v1.1.1</span>
                 </div>
               </div>
 
@@ -604,16 +627,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <div class="bg-slate-50 dark:bg-surface-container rounded-xl p-space-lg shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-500/50 transition-all border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
               <div>
                 <div class="w-10 h-10 rounded bg-blue-100 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400 flex items-center justify-center mb-space-md">
-                  <span class="material-symbols-outlined text-[24px]">sync_disabled</span>
+                  <span class="material-symbols-outlined text-[24px]" aria-hidden="true">sync_disabled</span>
                 </div>
-                <h3 class="font-headline-sm text-headline-sm text-slate-900 dark:text-white mb-space-xs">1. Eliminate Test Drift</h3>
+                <h3 class="font-headline-sm text-headline-sm text-slate-900 dark:text-white mb-space-xs">1. Built-in Drift Detection</h3>
                 <p class="font-body-md text-body-md text-slate-600 dark:text-slate-400 mb-space-md">
-                  Zero desynchronization between your codebase and test cases. Every change in your contracts triggers an immediate discrepancy alert before deployment.
+                  Detect desynchronization between your specs, local state, and remote providers. Changes in contracts or test cases trigger clear diff alerts before deployment.
                 </p>
               </div>
               <div class="font-code-sm text-code-sm text-blue-600 dark:text-blue-400 flex items-center gap-1 font-semibold">
-                <span class="material-symbols-outlined text-[14px]">verified</span>
-                Zero State Discrepancy
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">compare_arrows</span>
+                Drift Detection
               </div>
             </div>
 
@@ -621,16 +644,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <div class="bg-slate-50 dark:bg-surface-container rounded-xl p-space-lg shadow-sm hover:shadow-md hover:border-cyan-300 dark:hover:border-cyan-500/50 transition-all border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
               <div>
                 <div class="w-10 h-10 rounded bg-cyan-100 text-cyan-600 dark:bg-cyan-950/60 dark:text-cyan-400 flex items-center justify-center mb-space-md">
-                  <span class="material-symbols-outlined text-[24px]">credit_card_off</span>
+                  <span class="material-symbols-outlined text-[24px]" aria-hidden="true">credit_card_off</span>
                 </div>
-                <h3 class="font-headline-sm text-headline-sm text-slate-900 dark:text-white mb-space-xs">2. Zero Seat Costs</h3>
+                <h3 class="font-headline-sm text-headline-sm text-slate-900 dark:text-white mb-space-xs">2. No Testform Seat Fees</h3>
                 <p class="font-body-md text-body-md text-slate-600 dark:text-slate-400 mb-space-md">
-                  Run freely on your local machine and CI/CD runners without paying abusive $70/mo license fees for every developer or tester making commits.
+                  Run on your local machine and CI/CD runners without per-seat Testform fees. Third-party cloud hosting or external SaaS integrations remain governed by their respective provider plans.
                 </p>
               </div>
               <div class="font-code-sm text-code-sm text-cyan-600 dark:text-cyan-400 flex items-center gap-1 font-semibold">
-                <span class="material-symbols-outlined text-[14px]">payments</span>
-                100% Free Core Engine
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">code</span>
+                Open Source (GPL-3.0)
               </div>
             </div>
 
@@ -659,11 +682,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                 </div>
                 <h3 class="font-headline-sm text-headline-sm text-slate-900 dark:text-white mb-space-xs">4. Git Blame & Native Auditability</h3>
                 <p class="font-body-md text-body-md text-slate-600 dark:text-slate-400 mb-space-md">
-                  Audit through real commits and granular line-by-line Git blame on every test case. Zero opaque proprietary signatures: every change has a verified author and SHA.
+                  Audit through real commits and granular line-by-line Git blame on every test case. Every change carries a recorded commit author and Git SHA.
                 </p>
               </div>
               <div class="font-code-sm text-code-sm text-blue-600 dark:text-blue-400 flex items-center gap-1 font-semibold">
-                <span class="material-symbols-outlined text-[14px]">commit</span>
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">commit</span>
                 Granular Git Blame Audit
               </div>
             </div>
@@ -672,16 +695,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <div class="bg-slate-50 dark:bg-surface-container rounded-xl p-space-lg shadow-sm hover:shadow-md hover:border-cyan-300 dark:hover:border-cyan-500/50 transition-all border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
               <div>
                 <div class="w-10 h-10 rounded bg-cyan-100 text-cyan-600 dark:bg-cyan-950/60 dark:text-cyan-400 flex items-center justify-center mb-space-md">
-                  <span class="material-symbols-outlined text-[24px]">cloud_sync</span>
+                  <span class="material-symbols-outlined text-[24px]" aria-hidden="true">cloud_sync</span>
                 </div>
-                <h3 class="font-headline-sm text-headline-sm text-slate-900 dark:text-white mb-space-xs">5. Total Data Sovereignty</h3>
+                <h3 class="font-headline-sm text-headline-sm text-slate-900 dark:text-white mb-space-xs">5. Local & Self-Hosted Backends</h3>
                 <p class="font-body-md text-body-md text-slate-600 dark:text-slate-400 mb-space-md">
-                  Your specs and execution artifacts live in your repo or your own storage bucket (AWS S3, MinIO, GCS). Zero secret leaks to third-party SaaS.
+                  Your specs and execution artifacts live in your repo or your own storage bucket (AWS S3, MinIO, GCS, Azure). Keep state within your chosen infrastructure.
                 </p>
               </div>
               <div class="font-code-sm text-code-sm text-cyan-600 dark:text-cyan-400 flex items-center gap-1 font-semibold">
-                <span class="material-symbols-outlined text-[14px]">key</span>
-                Self-Hosted S3 / MinIO
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">key</span>
+                Local &amp; Self-Hosted Backends
               </div>
             </div>
 
@@ -735,8 +758,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                   <span>Automated reconciliation between Git and GitHub Projects</span>
                 </div>
                 <div class="flex items-center gap-space-sm font-code-sm text-code-sm text-slate-800 dark:text-slate-200">
-                  <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-[18px]">check_circle</span>
-                  <span>Immutable cryptographic seal verified in commit</span>
+                  <span class="material-symbols-outlined text-blue-600 dark:text-blue-400 text-[18px]" aria-hidden="true">check_circle</span>
+                  <span>SHA-256 content hash tracked per commit</span>
                 </div>
               </div>
             </div>
@@ -772,7 +795,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <span class="text-slate-500">node-version:</span> <span class="text-indigo-300">'20.x'</span>
 
       - <span class="text-indigo-300">name:</span> <span class="text-slate-200">Install Testform Engine CLI</span>
-        <span class="text-slate-500">run:</span> <span class="text-emerald-300">npm i -g @fromeroc9/testform@beta</span>
+        <span class="text-slate-500">run:</span> <span class="text-emerald-300">npm i -g @fromeroc9/testform</span>
 
       - <span class="text-indigo-300">name:</span> <span class="text-slate-200">Initialize Backend</span>
         <span class="text-slate-500">run:</span> <span class="text-emerald-300">testform init</span>
@@ -855,16 +878,19 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                 <!-- Breakdown Notes -->
                 <div class="p-space-md rounded-lg bg-white dark:bg-surface-container-low text-slate-600 dark:text-slate-300 font-body-sm text-body-sm space-y-1 border border-slate-200 dark:border-slate-800">
                   <div class="flex items-center gap-space-xs text-slate-900 dark:text-white font-medium">
-                    <span class="material-symbols-outlined text-[16px] text-blue-600 dark:text-blue-400">info</span>
-                    <span>Calculation based on traditional licenses (TestRail, Zephyr, Xray, PractiTest):</span>
+                    <span class="material-symbols-outlined text-[16px] text-blue-600 dark:text-blue-400" aria-hidden="true">info</span>
+                    <span>Illustrative comparison against per-seat SaaS tools (e.g., TestRail, Zephyr, Xray, PractiTest):</span>
                   </div>
-                  <p>• Engineers do not need read/write accounts on external platforms: everything flows through Git.</p>
-                  <p>• Includes a conservative estimate of 1.5 hours saved per engineer per week on manual sync tasks.</p>
+                  <p>• Engineers do not need read/write seats on Testform itself: workflows run through Git.</p>
+                  <p>• Time estimate assumes 1.5 hours per engineer per week on manual sync tasks.</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 pt-1">
+                    <strong>Disclaimer:</strong> Figures shown are illustrative estimates based solely on user-adjusted inputs and do not constitute guaranteed financial or time savings. Third-party CI/CD or cloud hosting follows your provider plans.
+                  </p>
                 </div>
               </div>
 
               <div class="pt-space-md font-label-sm text-label-sm text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 mt-space-md">
-                Testform Core: 100% direct license savings with unlimited test runs.
+                Open Source (GPL-3.0) • No Testform seat fees (third-party hosting follows provider plans).
               </div>
             </div>
 
@@ -874,11 +900,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
               <div class="bg-slate-50 dark:bg-surface-container-lowest rounded-xl p-space-lg shadow-xl border border-slate-200 dark:border-slate-800 flex-1 flex flex-col justify-between">
                 <div>
                   <div class="font-label-sm text-label-sm text-blue-600 dark:text-blue-400 uppercase tracking-widest mb-space-xs font-semibold">
-                    Net Annual License Savings
+                    Estimated Annual SaaS Seat Spend Avoided
                   </div>
                   <div class="font-display-lg text-display-lg text-blue-600 dark:text-blue-400 font-bold tracking-tight my-space-xs" id="annual-savings-display">$36,000</div>
                   <div class="font-headline-sm text-headline-sm text-slate-800 dark:text-white font-medium">
-                    USD eliminated from recurring spend
+                    Illustrative estimate from your inputs
                   </div>
                 </div>
 
@@ -887,8 +913,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                     <div class="h-full bg-blue-600 dark:bg-blue-500 rounded-full transition-all duration-300" style="width: 100%;"></div>
                   </div>
                   <div class="flex justify-between font-code-sm text-code-sm text-slate-500 dark:text-slate-400 font-mono">
-                    <span>Testform Spend: $0</span>
-                    <span class="text-blue-600 dark:text-blue-400 font-bold">100% Seat Cost Reduction</span>
+                    <span>Testform License: $0</span>
+                    <span class="text-blue-600 dark:text-blue-400 font-bold">No Testform Seat Fees</span>
                   </div>
                 </div>
               </div>
@@ -943,8 +969,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                     Cost Model
                   </td>
                   <td class="py-space-md px-space-lg text-blue-600 dark:text-blue-400 font-medium">
-                    <div class="font-code-md text-code-md font-bold">$0 / Seat</div>
-                    <div>Zero cost per developer and no execution quotas</div>
+                    <div class="font-code-md text-code-md font-bold">Open Source (GPL-3.0)</div>
+                    <div>No Testform seat fees (third-party hosting follows provider plans)</div>
                   </td>
                   <td class="py-space-md px-space-lg text-slate-500 dark:text-slate-400">
                     <div class="font-code-md text-code-md text-rose-600 dark:text-rose-400 font-bold">$50 - $85 / mo</div>
@@ -987,32 +1013,32 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                 <!-- Row 4: Audit & Traceability -->
                 <tr class="hover:bg-slate-50 dark:hover:bg-surface-container transition-colors bg-slate-50/50 dark:bg-surface-container/50">
                   <td class="py-space-md px-space-lg text-slate-900 dark:text-white font-semibold flex items-center gap-space-xs">
-                    <span class="material-symbols-outlined text-[16px] text-indigo-500">fingerprint</span>
+                    <span class="material-symbols-outlined text-[16px] text-indigo-500" aria-hidden="true">fingerprint</span>
                     Audit & Traceability
                   </td>
                   <td class="py-space-md px-space-lg text-blue-600 dark:text-blue-400 font-medium">
-                    <div class="font-bold">Git Blame + SHA-256 Ledger</div>
-                    <div>Immutable cryptographic seal verified by hash</div>
+                    <div class="font-bold">Git Blame + SHA-256 Content Hash</div>
+                    <div>Tracks content changes via SHA-256 hash and Git history</div>
                   </td>
                   <td class="py-space-md px-space-lg text-slate-500 dark:text-slate-400">
                     <div>Proprietary Volatile Logs</div>
-                    <div>Editable by admins, no digital signature</div>
+                    <div>Editable by admins, no Git history</div>
                   </td>
                 </tr>
 
                 <!-- Row 5: Storage & Sovereignty -->
                 <tr class="hover:bg-slate-50 dark:hover:bg-surface-container transition-colors">
                   <td class="py-space-md px-space-lg text-slate-900 dark:text-white font-semibold flex items-center gap-space-xs">
-                    <span class="material-symbols-outlined text-[16px] text-cyan-600 dark:text-cyan-400">cloud_done</span>
+                    <span class="material-symbols-outlined text-[16px] text-cyan-600 dark:text-cyan-400" aria-hidden="true">cloud_done</span>
                     Storage & Sovereignty
                   </td>
                   <td class="py-space-md px-space-lg text-blue-600 dark:text-blue-400 font-medium">
-                    <div class="font-bold">100% Your Own Repo & Cloud</div>
-                    <div>Your data resides in your cloud (S3, GCS, Azure, or local)</div>
+                    <div class="font-bold">Local &amp; Self-Hosted Backends</div>
+                    <div>Store state in local files, Git, or your own cloud (S3, GCS, Azure)</div>
                   </td>
                   <td class="py-space-md px-space-lg text-slate-500 dark:text-slate-400">
                     <div>Vendor Closed Cloud</div>
-                    <div>Risk of vendor lock-in and sensitive data leakage</div>
+                    <div>Risk of vendor lock-in and external hosting constraints</div>
                   </td>
                 </tr>
 
@@ -1053,17 +1079,17 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             Start governing your tests as infrastructure
           </h2>
           <p class="font-body-lg text-body-lg text-slate-600 dark:text-slate-300 max-w-2xl mb-space-lg">
-            Install the official CLI, run your first <code class="text-blue-600 dark:text-blue-400 font-code-sm">testform init</code>, and protect your pipeline against desynchronization in under two minutes.
+            Install the official CLI, run your first <code class="text-blue-600 dark:text-blue-400 font-code-sm">testform init</code>, and enable drift detection in your pipeline via CLI Quick Setup.
           </p>
 
           <!-- Instant Installation Card -->
           <div class="w-full max-w-2xl bg-slate-50 dark:bg-surface-container-low p-space-md rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-space-md mb-space-lg">
             <div class="flex items-center gap-space-sm font-code-md text-code-md text-slate-900 dark:text-on-surface min-w-0 font-mono">
               <span class="text-blue-600 dark:text-blue-400 select-none font-bold">$</span>
-              <span class="truncate font-bold">npm i -g @fromeroc9/testform@beta</span>
+              <span class="truncate font-bold">npm i -g @fromeroc9/testform</span>
             </div>
             <button class="w-full sm:w-auto px-space-lg py-2.5 rounded bg-blue-600 text-white font-label-md text-label-md font-bold hover:bg-blue-500 transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5 flex-shrink-0" id="final-copy-btn" onclick="copyFinalCommand()" type="button">
-              <span class="material-symbols-outlined text-[16px]">content_copy</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
               <span id="final-btn-label">Copy Command</span>
             </button>
           </div>
@@ -1071,22 +1097,22 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <!-- Action Links Row (clean links, not bulky buttons) -->
           <div class="flex flex-wrap items-center justify-center gap-6">
             <a class="text-slate-700 hover:text-blue-600 dark:text-slate-200 dark:hover:text-blue-400 font-label-md text-label-md transition-colors flex items-center gap-1.5 font-medium" href={`${base}/en/docs/`}>
-              <span class="material-symbols-outlined text-[18px] text-blue-600 dark:text-blue-400">menu_book</span>
+              <span class="material-symbols-outlined text-[18px] text-blue-600 dark:text-blue-400" aria-hidden="true">menu_book</span>
               <span>Read Documentation</span>
             </a>
             <a class="text-slate-700 hover:text-blue-600 dark:text-slate-200 dark:hover:text-blue-400 font-label-md text-label-md transition-colors flex items-center gap-1.5 font-medium" href={`${base}/en/cli/`}>
-              <span class="material-symbols-outlined text-[18px] text-blue-600 dark:text-blue-400">code</span>
+              <span class="material-symbols-outlined text-[18px] text-blue-600 dark:text-blue-400" aria-hidden="true">code</span>
               <span>CLI Reference</span>
             </a>
             <a class="text-slate-700 hover:text-blue-600 dark:text-slate-200 dark:hover:text-blue-400 font-label-md text-label-md transition-colors flex items-center gap-1.5 font-medium" href="https://github.com/fromeroc9/testform" target="_blank" rel="noopener noreferrer">
-              <span class="text-blue-600 dark:text-blue-400">★</span>
+              <span class="text-blue-600 dark:text-blue-400" aria-hidden="true">★</span>
               <span>GitHub (Open Source)</span>
             </a>
           </div>
 
           <div class="mt-space-lg font-code-sm text-code-sm text-slate-500 dark:text-slate-400 flex items-center gap-2 font-mono">
             <span class="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400"></span>
-            <span>Open Source Apache-2.0 • Compatible with any modern testing stack</span>
+            <span>Open Source GPL-3.0-or-later • Compatible with any modern testing stack</span>
           </div>
         </div>
       </section>
@@ -1106,11 +1132,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <span class="font-headline-sm text-headline-sm font-bold text-slate-900 dark:text-white">testform<span class="text-blue-600 dark:text-blue-400 font-extrabold">.</span></span>
           </div>
           <p class="font-body-sm text-body-sm text-slate-600 dark:text-slate-400">
-            Declarative Test-as-Code state orchestration engine. Deterministic testing with zero drift.
+            Declarative Test-as-Code state orchestration engine with drift detection and SHA-256 content hashing.
           </p>
           <div class="flex items-center gap-space-xs font-code-sm text-code-sm text-blue-600 dark:text-blue-400 font-mono">
             <span class="text-cyan-600 dark:text-cyan-400">$</span>
-            <span>npm i -g @fromeroc9/testform@beta</span>
+            <span>npm i -g @fromeroc9/testform</span>
           </div>
         </div>
 
@@ -1138,7 +1164,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             <li><a class="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href="https://github.com/fromeroc9/testform" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
             <li><a class="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href="https://marketplace.visualstudio.com/items?itemName=fromeroc9.testform-dsl" target="_blank" rel="noopener noreferrer">VS Code Marketplace</a></li>
             <li><a class="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href="https://open-vsx.org/extension/fromeroc9/testform-dsl" target="_blank" rel="noopener noreferrer">Open VSX Registry</a></li>
-            <li><a class="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href="https://www.npmjs.com/package/@fromeroc9/testform@beta" target="_blank" rel="noopener noreferrer">NPM Package</a></li>
+            <li><a class="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href="https://www.npmjs.com/package/@fromeroc9/testform" target="_blank" rel="noopener noreferrer">NPM Package</a></li>
             <li><a class="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href="https://github.com/fromeroc9/testform/issues" target="_blank" rel="noopener noreferrer">Report an Issue</a></li>
           </ul>
         </div>
@@ -1147,7 +1173,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
       <div class="pt-space-md border-t border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-space-sm font-label-sm text-label-sm text-slate-500 dark:text-slate-400 font-mono">
         <div>
-          <span>© 2026 testform. Distributed under Apache 2.0 License.</span>
+          <span>© 2026 testform. Distributed under GPL-3.0-or-later License.</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <a class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href={`${base}/en/legal/privacy/`}>Privacy Policy</a>
+          <a class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href={`${base}/en/legal/terms/`}>Terms &amp; Conditions</a>
+          <a class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href={`${base}/en/legal/licenses/`}>Open Source Licenses</a>
         </div>
         <div class="flex items-center gap-space-md">
           <span class="text-blue-600 dark:text-blue-400">hash: 0x9e7a...tm</span>
@@ -1179,21 +1210,29 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     }
 
     // 1.1 MOBILE NAVIGATION MENU TOGGLE
-    function toggleMobileMenu() {
+    function setMobileMenuState(open) {
       const drawer = document.getElementById('mobile-nav-drawer');
+      const toggleBtn = document.getElementById('mobile-nav-toggle');
       const openIcon = document.getElementById('mobile-menu-icon-open');
       const closeIcon = document.getElementById('mobile-menu-icon-close');
       if (!drawer) return;
-      const isHidden = drawer.classList.contains('hidden');
-      if (isHidden) {
+      if (open) {
         drawer.classList.remove('hidden');
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
         if (openIcon) openIcon.classList.replace('block', 'hidden');
         if (closeIcon) closeIcon.classList.replace('hidden', 'block');
       } else {
         drawer.classList.add('hidden');
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
         if (openIcon) openIcon.classList.replace('hidden', 'block');
         if (closeIcon) closeIcon.classList.replace('block', 'hidden');
       }
+    }
+
+    function toggleMobileMenu() {
+      const drawer = document.getElementById('mobile-nav-drawer');
+      if (!drawer) return;
+      setMobileMenuState(drawer.classList.contains('hidden'));
     }
 
     document.addEventListener('click', (e) => {
@@ -1201,18 +1240,25 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       const btn = document.getElementById('mobile-nav-toggle');
       if (drawer && btn && !drawer.classList.contains('hidden')) {
         if (!drawer.contains(e.target) && !btn.contains(e.target)) {
-          drawer.classList.add('hidden');
-          const openIcon = document.getElementById('mobile-menu-icon-open');
-          const closeIcon = document.getElementById('mobile-menu-icon-close');
-          if (openIcon) openIcon.classList.replace('hidden', 'block');
-          if (closeIcon) closeIcon.classList.replace('block', 'hidden');
+          setMobileMenuState(false);
+        }
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const drawer = document.getElementById('mobile-nav-drawer');
+        const btn = document.getElementById('mobile-nav-toggle');
+        if (drawer && !drawer.classList.contains('hidden')) {
+          setMobileMenuState(false);
+          if (btn) btn.focus();
         }
       }
     });
 
     // 2. CLI COMMAND COPY
     function copyCliCommand() {
-      const text = 'npm i -g @fromeroc9/testform@beta';
+      const text = 'npm i -g @fromeroc9/testform';
       navigator.clipboard.writeText(text).then(() => {
         const label = document.getElementById('copy-btn-label');
         if (label) {
@@ -1223,7 +1269,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     }
 
     function copyFinalCommand() {
-      navigator.clipboard.writeText('npm i -g @fromeroc9/testform@beta').then(() => {
+      navigator.clipboard.writeText('npm i -g @fromeroc9/testform').then(() => {
         const label = document.getElementById('final-btn-label');
         if (label) {
           label.textContent = 'Copied!';
@@ -1233,16 +1279,26 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     }
 
     // 3. UNIFIED WORKBENCH SPEC TABS
-    function selectEditorTab(tabKey) {
-      const tabs = ['testcase', 'testrun', 'testplan'];
-      tabs.forEach(t => {
+    const editorTabs = ['testcase', 'testrun', 'testplan'];
+
+    function selectEditorTab(tabKey, focusTab = false) {
+      editorTabs.forEach(t => {
         const btn = document.getElementById(`tab-btn-${t}`);
         const content = document.getElementById(`editor-content-${t}`);
         if (t === tabKey) {
-          if (btn) btn.className = 'px-space-sm py-1.5 rounded-t text-left font-code-sm text-code-sm transition-colors bg-[#0f131c] text-blue-400 font-semibold flex items-center gap-1.5 border-t-2 border-blue-500';
+          if (btn) {
+            btn.className = 'px-space-sm py-1.5 rounded-t text-left font-code-sm text-code-sm transition-colors bg-[#0f131c] text-blue-400 font-semibold flex items-center gap-1.5 border-t-2 border-blue-500';
+            btn.setAttribute('aria-selected', 'true');
+            btn.setAttribute('tabindex', '0');
+            if (focusTab) btn.focus();
+          }
           if (content) content.classList.remove('hidden');
         } else {
-          if (btn) btn.className = 'px-space-sm py-1.5 rounded-t text-left font-code-sm text-code-sm transition-colors text-slate-400 hover:text-slate-200 hover:bg-[#1c2230] flex items-center gap-1.5 border-t-2 border-transparent';
+          if (btn) {
+            btn.className = 'px-space-sm py-1.5 rounded-t text-left font-code-sm text-code-sm transition-colors text-slate-400 hover:text-slate-200 hover:bg-[#1c2230] flex items-center gap-1.5 border-t-2 border-transparent';
+            btn.setAttribute('aria-selected', 'false');
+            btn.setAttribute('tabindex', '-1');
+          }
           if (content) content.classList.add('hidden');
         }
       });
@@ -1282,7 +1338,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         '<span class="text-emerald-400">github.testcase.todo.case.feature.@tc-001: Creation complete after 0.6s [id=PVTI_lADO #14]</span>',
         '<span class="text-slate-500">--------------------------------------------------</span>',
         '<span class="text-blue-400 font-bold">Apply complete! Resources: 1 added, 0 changed, 0 destroyed.</span>',
-        '<span class="text-slate-400">State lock released. Zero drift maintained.</span>'
+        '<span class="text-slate-400">State lock released. No drift detected in local state.</span>'
       ],
       diff: [
         '<span class="text-blue-400">$ testform diff --remote</span>',
@@ -1291,7 +1347,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         '<span class="text-slate-500">────────────────────────────────────────────────────────────</span>',
         '<span class="text-blue-400 font-bold">✔ No remote drift detected. Local configuration matches remote.</span>',
         '<span class="text-indigo-300">Remote Sync:   <span class="text-slate-200">GitHub Projects V2 (Project #4)</span></span>',
-        '<span class="text-indigo-300">State Hash:    <span class="text-blue-400 font-mono font-bold">sha256:7c9e12... [VERIFIED]</span></span>',
+        '<span class="text-indigo-300">State Hash:    <span class="text-blue-400 font-mono font-bold">sha256:7c9e12... [MATCH]</span></span>',
         '<span class="text-blue-400 font-bold">✔ 0 drift detected. Remote project matches Git source of truth.</span>'
       ]
     };
@@ -1307,18 +1363,28 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     let currentPhaseIndex = 0;
     let autoLoopInterval = null;
 
-    function applyPhaseState(phaseKey) {
+    function applyPhaseState(phaseKey, focusTab = false) {
       // 1. Update Buttons
       phaseSequence.forEach(p => {
         const btn = document.getElementById(`btn-phase-${p}`);
         if (btn) {
           if (p === phaseKey) {
             btn.className = 'px-space-sm py-1 rounded font-label-md text-label-md transition-all bg-blue-600 text-white font-bold shadow-sm';
+            btn.setAttribute('aria-selected', 'true');
+            btn.setAttribute('tabindex', '0');
+            if (focusTab) btn.focus();
           } else {
             btn.className = 'px-space-sm py-1 rounded font-label-md text-label-md transition-all bg-[#242b3d] hover:bg-[#2d364d] text-slate-300';
+            btn.setAttribute('aria-selected', 'false');
+            btn.setAttribute('tabindex', '-1');
           }
         }
       });
+
+      const consolePanel = document.getElementById('console-output-container');
+      if (consolePanel) {
+        consolePanel.setAttribute('aria-labelledby', `btn-phase-${phaseKey}`);
+      }
 
       // 2. Terminal dynamic output
       const logContainer = document.getElementById('console-dynamic-log');
@@ -1391,11 +1457,38 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       if (hoursDisplay) hoursDisplay.textContent = `${hoursSaved.toLocaleString('en-US')} hrs / yr`;
     }
 
+    function bindTablistKeyboard(containerId, keys, onSelect) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.addEventListener('keydown', (e) => {
+        const tabs = Array.from(container.querySelectorAll('[role="tab"]'));
+        const idx = tabs.indexOf(document.activeElement);
+        if (idx === -1) return;
+        let nextIdx = null;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % keys.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + keys.length) % keys.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = keys.length - 1;
+        if (nextIdx !== null) {
+          e.preventDefault();
+          onSelect(keys[nextIdx]);
+        }
+      });
+    }
+
     // Initializer on Load
     document.addEventListener('DOMContentLoaded', () => {
       applyPhaseState('init');
       startAutoLoop();
       recalculateRoi();
+      bindTablistKeyboard('lifecycle-btn-group', phaseSequence, (key) => {
+        currentPhaseIndex = phaseSequence.indexOf(key);
+        applyPhaseState(key, true);
+        startAutoLoop();
+      });
+      bindTablistKeyboard('file-tabs-container', editorTabs, (key) => {
+        selectEditorTab(key, true);
+      });
     });
   </script>
 

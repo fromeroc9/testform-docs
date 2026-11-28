@@ -11,8 +11,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Bilingual Legal & Compliance Pages (`en/` & `es/` `legal/privacy.mdx`, `legal/terms.mdx`, `legal/licenses.mdx`) and Sidebar Navigation (`astro.config.mjs`):**
+  - Added Privacy Policy (static site disclosure, explicit local storage/CLI/Studio retention periods, Google Fonts / Tailwind Play CDN & configured provider notices, controller contact), Terms & Conditions (`GPL-3.0-or-later`, AS IS disclaimer, user responsibilities, third-party trademark notices), and Open Source Licenses & attributions.
+  - Added a `Legal` navigation group in `astro.config.mjs` under the `DOCS` sidebar and footer legal links on `/en/` and `/es/` landing pages.
+- **Keyboard Accessibility & Playground Legal Consent (`src/styles/custom.css`, `src/components/Header.astro`, `src/components/Playground.astro`, `src/pages/en/index.astro`, `src/pages/es/index.astro`):**
+  - Added `:focus-visible` outlines across Starlight pages, header controls, landing pages, and the interactive Playground.
+  - Added skip-to-content link, `aria-expanded` / `aria-controls` / `Escape` handling for the mobile drawer, and full ARIA `tablist`/`tab`/`tabpanel` with `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation on landing workbench tabs and Playground output tabs.
+  - Added an accessible Terms & Privacy acceptance checkbox (`testform_playground_legal_accepted_v1` in `localStorage`) guarding `testform plan`, `testform apply`, and `testform import` actions in `Playground.astro`.
 - **Testform Studio Guides (`en/` & `es/` `docs/integration/studio.mdx`, `docs/integration/index.mdx`):**
   - Documented Testform Studio capabilities, execution results import (`ImportResultsModal`), `.docx`/`.xlsx` exports, real-time SSE workspace sync (`/events`), and CLI-parity API routes (`/apply`, `/destroy`, `/diff`, `/force-unlock`, `/import`, `/ephemeral`).
+
+### Changed
+
+- **Landing Pages & Header Compliance (`src/components/Header.astro`, `src/pages/en/index.astro`, `src/pages/es/index.astro`):**
+  - Updated license references from `Apache-2.0` to `GPL-3.0-or-later`, synced version references to `v1.1.1`, and updated install commands and npm links from `@fromeroc9/testform@beta` to `@fromeroc9/testform`.
+  - Replaced third-party brand SVGs (VS Code ribbon and GitHub Octicon) with generic accessible code/repository SVG icons.
+  - Replaced unverifiable marketing claims with accurate descriptions (Drift Detection, SHA-256 Content Hash, Local & Self-Hosted Backends, No Testform Seat Fees) and added an illustrative-estimate disclaimer to the ROI calculator.
 
 ### Changed
 

@@ -101,6 +101,15 @@ export default defineConfig({
               items: [{ autogenerate: { directory: 'docs/migration' } }],
             },
             { slug: 'docs/terraform-parity', label: 'Paridad con Terraform' },
+            {
+              label: 'Legal',
+              translations: { en: 'Legal' },
+              items: [
+                { slug: 'legal/privacy', label: 'Política de Privacidad', translations: { en: 'Privacy Policy' } },
+                { slug: 'legal/terms', label: 'Términos y Condiciones', translations: { en: 'Terms & Conditions' } },
+                { slug: 'legal/licenses', label: 'Licencias Open Source', translations: { en: 'Open Source Licenses' } },
+              ],
+            },
           ],
         },
         {

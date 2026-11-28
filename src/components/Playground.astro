@@ -5,6 +5,7 @@ interface Props {
 }
 
 const { lang = 'es' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const t = {
   es: {
@@ -26,7 +27,15 @@ const t = {
     statChange: 'Para Cambiar',
     statDestroy: 'Para Destruir',
     stateSummary: 'Serial del Estado:',
-    resourcesCount: 'Recursos Totales:'
+    resourcesCount: 'Recursos Totales:',
+    editorAriaLabel: 'Editor de especificaciones Testform',
+    tabsAriaLabel: 'Paneles de salida del playground',
+    consentPrefix: 'Acepto los ',
+    consentTerms: 'Términos y Condiciones',
+    consentAnd: ' y la ',
+    consentPrivacy: 'Política de Privacidad',
+    consentSuffix: ' para ejecutar acciones en este simulador local.',
+    consentNotice: 'Marca la casilla de Términos y Privacidad antes de ejecutar acciones del playground.'
   },
   en: {
     title: 'Testform Web Playground',
@@ -35,7 +44,7 @@ const t = {
     presetCases: '1. Test Cases (testcase)',
     presetRun: '2. Test Run (* set status)',
     presetDrift: '3. Drift Detection (Local Change)',
-    presetBridge: '4. Ingesta de Resultados (testform import)',
+    presetBridge: '4. Runner Results Ingestion (testform import)',
     btnPlan: '⚡ testform plan',
     btnApply: '▶ testform apply',
     btnBridge: '📥 testform import',
@@ -47,7 +56,15 @@ const t = {
     statChange: 'To Change',
     statDestroy: 'To Destroy',
     stateSummary: 'State Serial:',
-    resourcesCount: 'Total Resources:'
+    resourcesCount: 'Total Resources:',
+    editorAriaLabel: 'Testform specification editor',
+    tabsAriaLabel: 'Playground output panels',
+    consentPrefix: 'I accept the ',
+    consentTerms: 'Terms & Conditions',
+    consentAnd: ' and ',
+    consentPrivacy: 'Privacy Policy',
+    consentSuffix: ' to run actions in this local simulator.',
+    consentNotice: 'Please accept the Terms & Privacy checkbox before running playground actions.'
   }
 }[lang];
 ---
@@ -90,23 +107,66 @@ const t = {
         </div>
       </div>
       <div class="editor-wrap">
-        <textarea id="pgCodeEditor" class="pg-textarea" spellcheck="false"></textarea>
+        <textarea id="pgCodeEditor" class="pg-textarea" spellcheck="false" aria-label={t.editorAriaLabel}></textarea>
+      </div>
+      <!-- Legal Consent Gate -->
+      <div class="pg-consent-bar">
+        <label class="pg-consent-label" for="pgLegalConsentCheckbox">
+          <input type="checkbox" id="pgLegalConsentCheckbox" class="pg-consent-checkbox" />
+          <span>
+            {t.consentPrefix}
+            <a href={`${base}/${lang}/legal/terms/`} target="_blank" rel="noopener noreferrer">{t.consentTerms}</a>
+            {t.consentAnd}
+            <a href={`${base}/${lang}/legal/privacy/`} target="_blank" rel="noopener noreferrer">{t.consentPrivacy}</a>
+            {t.consentSuffix}
+          </span>
+        </label>
+        <div id="pgLegalConsentNotice" class="pg-consent-notice" role="status" aria-live="polite" hidden>
+          {t.consentNotice}
+        </div>
       </div>
       <!-- Action Toolbar -->
       <div class="pg-toolbar">
-        <button class="pg-btn pg-btn-plan" id="btnPlan">{t.btnPlan}</button>
-        <button class="pg-btn pg-btn-apply" id="btnApply">{t.btnApply}</button>
-        <button class="pg-btn pg-btn-bridge" id="btnBridge">{t.btnBridge}</button>
+        <button class="pg-btn pg-btn-plan" id="btnPlan" type="button">{t.btnPlan}</button>
+        <button class="pg-btn pg-btn-apply" id="btnApply" type="button">{t.btnApply}</button>
+        <button class="pg-btn pg-btn-bridge" id="btnBridge" type="button">{t.btnBridge}</button>
       </div>
     </div>
 
     <!-- Right Column: Output Hub -->
     <div class="pg-col pg-output-col">
       <div class="col-header">
-        <div class="col-tabs" role="tablist">
-          <button class="col-tab active" data-tab="visual" id="tabBtnVisual">{t.tabVisual}</button>
-          <button class="col-tab" data-tab="terminal" id="tabBtnTerminal">{t.tabTerminal}</button>
-          <button class="col-tab" data-tab="state" id="tabBtnState">{t.tabState}</button>
+        <div class="col-tabs" role="tablist" aria-label={t.tabsAriaLabel}>
+          <button
+            class="col-tab active"
+            data-tab="visual"
+            id="tabBtnVisual"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panelVisual"
+            tabindex="0"
+          >{t.tabVisual}</button>
+          <button
+            class="col-tab"
+            data-tab="terminal"
+            id="tabBtnTerminal"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panelTerminal"
+            tabindex="-1"
+          >{t.tabTerminal}</button>
+          <button
+            class="col-tab"
+            data-tab="state"
+            id="tabBtnState"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panelState"
+            tabindex="-1"
+          >{t.tabState}</button>
         </div>
         <div class="col-meta" id="pgStateMeta">
           <span>{t.stateSummary} <strong id="stateSerialVal">1</strong></span>
@@ -114,7 +174,7 @@ const t = {
       </div>
 
       <!-- Tab 1: Visual Plan Diff -->
-      <div class="output-panel active" id="panelVisual">
+      <div class="output-panel active" id="panelVisual" role="tabpanel" aria-labelledby="tabBtnVisual" tabindex="0">
         <div class="visual-diff-wrap">
           <div class="diff-summary-bar">
             <span class="diff-pill pill-add" id="pillAddCount">+ 0 {t.statAdd}</span>
@@ -128,14 +188,14 @@ const t = {
       </div>
 
       <!-- Tab 2: Terminal Output -->
-      <div class="output-panel" id="panelTerminal">
+      <div class="output-panel" id="panelTerminal" role="tabpanel" aria-labelledby="tabBtnTerminal" tabindex="0" hidden>
         <div class="term-window">
           <pre class="term-output" id="termOutputText"><code class="language-ansi">Ready. Click 'testform plan' or 'testform apply' to execute.</code></pre>
         </div>
       </div>
 
       <!-- Tab 3: testform.state JSON -->
-      <div class="output-panel" id="panelState">
+      <div class="output-panel" id="panelState" role="tabpanel" aria-labelledby="tabBtnState" tabindex="0" hidden>
         <div class="state-json-wrap">
           <pre class="state-json"><code id="stateJsonCode">{}</code></pre>
         </div>
@@ -208,8 +268,17 @@ const t = {
     border-radius: 6px;
     padding: 0.4rem 0.8rem;
     font-size: 0.85rem;
-    outline: none;
     cursor: pointer;
+  }
+  .pg-select:focus-visible,
+  .col-tab:focus-visible,
+  .pg-textarea:focus-visible,
+  .pg-btn:focus-visible,
+  .pg-consent-checkbox:focus-visible,
+  .pg-consent-label a:focus-visible,
+  .output-panel:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
   }
 
   /* Grid Layout */
@@ -287,10 +356,52 @@ const t = {
     line-height: 1.5;
     padding: 1rem;
     border: none;
-    outline: none;
     resize: none;
     white-space: pre;
     tab-size: 2;
+  }
+
+  /* Legal Consent Bar */
+  .pg-consent-bar {
+    padding: 0.65rem 1rem;
+    background: rgba(15, 23, 42, 0.75);
+    border-top: 1px solid var(--sl-color-gray-5, rgba(255, 255, 255, 0.08));
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+  .pg-consent-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    cursor: pointer;
+    color: #cbd5e1;
+  }
+  .pg-consent-label a {
+    color: #60a5fa;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .pg-consent-checkbox {
+    margin-top: 0.15rem;
+    width: 1rem;
+    height: 1rem;
+    accent-color: #3b82f6;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .pg-consent-notice {
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 6px;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.76rem;
+  }
+  .pg-consent-notice[hidden] {
+    display: none;
   }
 
   /* Toolbar */
@@ -576,6 +687,10 @@ Feature: Gestión de Tareas en TodoMVC
     const panelTerminal = document.getElementById('panelTerminal');
     const panelState = document.getElementById('panelState');
 
+    const consentCheckbox = document.getElementById('pgLegalConsentCheckbox');
+    const consentNotice = document.getElementById('pgLegalConsentNotice');
+    const LEGAL_STORAGE_KEY = 'testform_playground_legal_accepted_v1';
+
     const pillAddCount = document.getElementById('pillAddCount');
     const pillChangeCount = document.getElementById('pillChangeCount');
     const pillDestroyCount = document.getElementById('pillDestroyCount');
@@ -584,25 +699,72 @@ Feature: Gestión de Tareas en TodoMVC
     const stateJsonCode = document.getElementById('stateJsonCode');
     const stateSerialVal = document.getElementById('stateSerialVal');
 
-    function setTab(name) {
-      [tabBtnVisual, tabBtnTerminal, tabBtnState].forEach(b => b.classList.remove('active'));
-      [panelVisual, panelTerminal, panelState].forEach(p => p.classList.remove('active'));
+    const tabEntries = [
+      { key: 'visual', btn: tabBtnVisual, panel: panelVisual },
+      { key: 'terminal', btn: tabBtnTerminal, panel: panelTerminal },
+      { key: 'state', btn: tabBtnState, panel: panelState }
+    ];
 
-      if (name === 'visual') {
-        tabBtnVisual.classList.add('active');
-        panelVisual.classList.add('active');
-      } else if (name === 'terminal') {
-        tabBtnTerminal.classList.add('active');
-        panelTerminal.classList.add('active');
-      } else if (name === 'state') {
-        tabBtnState.classList.add('active');
-        panelState.classList.add('active');
+    try {
+      if (consentCheckbox && localStorage.getItem(LEGAL_STORAGE_KEY) === 'true') {
+        consentCheckbox.checked = true;
       }
+    } catch (e) {}
+
+    if (consentCheckbox) {
+      consentCheckbox.addEventListener('change', () => {
+        try {
+          if (consentCheckbox.checked) {
+            localStorage.setItem(LEGAL_STORAGE_KEY, 'true');
+            if (consentNotice) consentNotice.hidden = true;
+          } else {
+            localStorage.removeItem(LEGAL_STORAGE_KEY);
+          }
+        } catch (e) {}
+      });
     }
 
-    tabBtnVisual.addEventListener('click', () => setTab('visual'));
-    tabBtnTerminal.addEventListener('click', () => setTab('terminal'));
-    tabBtnState.addEventListener('click', () => setTab('state'));
+    function requireLegalConsent() {
+      if (!consentCheckbox || consentCheckbox.checked) {
+        if (consentNotice) consentNotice.hidden = true;
+        return true;
+      }
+      if (consentNotice) consentNotice.hidden = false;
+      consentCheckbox.focus();
+      return false;
+    }
+
+    function setTab(name, focusTab = false) {
+      tabEntries.forEach(({ key, btn, panel }) => {
+        const isActive = key === name;
+        if (btn) {
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          btn.setAttribute('tabindex', isActive ? '0' : '-1');
+          if (isActive && focusTab) btn.focus();
+        }
+        if (panel) {
+          panel.classList.toggle('active', isActive);
+          panel.hidden = !isActive;
+        }
+      });
+    }
+
+    tabEntries.forEach(({ key, btn }, idx) => {
+      if (!btn) return;
+      btn.addEventListener('click', () => setTab(key));
+      btn.addEventListener('keydown', e => {
+        let nextIdx = null;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabEntries.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabEntries.length) % tabEntries.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = tabEntries.length - 1;
+        if (nextIdx !== null) {
+          e.preventDefault();
+          setTab(tabEntries[nextIdx].key, true);
+        }
+      });
+    });
 
     function loadPreset(key) {
       const p = presets[key] || presets.cases;
@@ -770,15 +932,18 @@ Feature: Ingested Test Execution via Runner Bridge
     }
 
     btnPlan.addEventListener('click', () => {
+      if (!requireLegalConsent()) return;
       runPlan();
       setTab('visual');
     });
 
     btnApply.addEventListener('click', () => {
+      if (!requireLegalConsent()) return;
       runApply();
     });
 
     btnBridge.addEventListener('click', () => {
+      if (!requireLegalConsent()) return;
       runBridge();
     });
 

@@ -1,0 +1,41 @@
+---
+title: "Política de Privacidad"
+description: "Política de privacidad, detalle de almacenamiento local, recursos CDN de terceros y retención de datos para Testform Docs, CLI y Studio."
+---
+
+**Última actualización:** 28 de noviembre de 2026
+
+Esta Política de Privacidad describe cómo **Testform** (`@fromeroc9/testform`, Testform Docs y Testform Studio) trata la información.
+
+## 1. Sitio Estático de Documentación
+
+**Testform Docs** es un sitio de documentación estático generado con Astro y Starlight. Funciona **sin cuentas de usuario, sin base de datos propia y sin cookies de seguimiento ni analítica**.
+
+## 2. Almacenamiento Local y Retención Explícita de Datos
+
+Testform almacena preferencias y credenciales de forma local en tu dispositivo. Ningún dato personal se envía a servidores propios de Testform:
+
+- **Testform Docs (`localStorage`):**
+  - `starlight-theme` y `theme`: guardan localmente en tu navegador la preferencia de tema claro/oscuro hasta que borres los datos del sitio.
+  - `testform_playground_legal_accepted_v1`: guarda localmente en tu navegador la aceptación de los Términos y Condiciones y la Política de Privacidad para el Web Playground interactivo hasta que borres los datos del sitio.
+- **Testform CLI (`~/.testform.d/credentials.json`):**
+  - Almacena localmente en tu sistema de archivos los tokens o credenciales de proveedores configurados hasta que ejecutes `testform logout` o elimines el archivo manualmente.
+- **Testform Studio (`localStorage` / `IndexedDB` y `.testform/`):**
+  - Los datos del espacio de trabajo local, borradores y estado de interfaz guardados en el navegador (`localStorage` / `IndexedDB`) y en tu directorio local `.testform/` permanecen en tu equipo hasta que los elimines.
+
+## 3. Recursos de Terceros y Proveedores Configurados
+
+- **Fuentes Tipográficas y Recursos de Landing:**
+  - Las páginas de documentación y landing cargan las fuentes `Geist`, `JetBrains Mono` y `Material Symbols Outlined` desde **Google Fonts** (`fonts.googleapis.com` y `fonts.gstatic.com`).
+  - Las páginas de inicio independientes (`/es/` y `/en/`) cargan **Tailwind Play CDN** (`cdn.tailwindcss.com`).
+  - Al cargar estos recursos externos, tu navegador transmite cabeceras HTTP estándar (como dirección IP y `User-Agent`) directamente a dichas redes CDN, bajo sus propias políticas de privacidad.
+- **Proveedores y Backends Remotos Configurados por el Usuario:**
+  - Cuando configuras proveedores o backends remotos (`github`, `gitlab`, `s3`, `gcs`, `azurerm` o `http`) en Testform CLI o Studio, los datos enviados viajan directamente desde tu equipo o runner de CI hacia dichos servicios y se rigen exclusivamente por las políticas de esos proveedores.
+
+## 4. Responsable y Contacto
+
+Para consultas de privacidad o avisos legales, puedes contactar al mantenedor del proyecto:
+
+- **Responsable:** Flavio Romero
+- **Correo electrónico:** [flavio.arc9@gmail.com](mailto:flavio.arc9@gmail.com)
+- **GitHub Issues:** [https://github.com/fromeroc9/testform/issues](https://github.com/fromeroc9/testform/issues)

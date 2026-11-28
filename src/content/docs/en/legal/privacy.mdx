@@ -1,0 +1,41 @@
+---
+title: "Privacy Policy"
+description: "Privacy policy, local storage disclosure, third-party CDN details, and data retention practices for Testform Docs, CLI, and Studio."
+---
+
+**Last updated:** November 28, 2026
+
+This Privacy Policy explains how **Testform** (`@fromeroc9/testform`, Testform Docs, and Testform Studio) handles information.
+
+## 1. Static Documentation Site
+
+**Testform Docs** is a static documentation website built with Astro and Starlight. It operates **without user accounts, without a backend database, and without tracking or analytics cookies**.
+
+## 2. Local Storage & Explicit Data Retention
+
+Testform stores configuration and consent preferences locally on your device. No personal data is transmitted to a Testform-operated server:
+
+- **Testform Docs (`localStorage`):**
+  - `starlight-theme` and `theme`: store your light/dark color-scheme preference locally in your browser until you clear site data.
+  - `testform_playground_legal_accepted_v1`: stores your acceptance of the Terms & Conditions and Privacy Policy for the interactive Web Playground locally in your browser until you clear site data.
+- **Testform CLI (`~/.testform.d/credentials.json`):**
+  - Stores authentication tokens or provider credentials locally on your filesystem until you run `testform logout` or delete the file manually.
+- **Testform Studio (`localStorage` / `IndexedDB` and `.testform/`):**
+  - Local workspace data, drafts, and UI state stored in browser storage (`localStorage` / `IndexedDB`) and in your local `.testform/` directory remain on your device until cleared by you.
+
+## 3. Third-Party Resources & Configured Providers
+
+- **Web Fonts & Landing Page Assets:**
+  - Documentation and landing pages load `Geist`, `JetBrains Mono`, and `Material Symbols Outlined` from **Google Fonts** (`fonts.googleapis.com` and `fonts.gstatic.com`).
+  - The standalone landing pages (`/en/` and `/es/`) load **Tailwind Play CDN** (`cdn.tailwindcss.com`).
+  - Requesting these third-party resources causes your browser to transmit standard HTTP request headers (such as IP address and `User-Agent`) directly to those CDN providers, subject to their respective privacy policies.
+- **User-Configured Remote Providers & Backends:**
+  - When you configure remote providers or state backends (`github`, `gitlab`, `s3`, `gcs`, `azurerm`, or `http`) in the Testform CLI or Studio, any data or credentials you send are transmitted directly from your machine or CI runner to those services and are governed solely by those providers' own terms and privacy policies.
+
+## 4. Data Controller & Contact
+
+For privacy questions, data inquiries, or legal notices, you may contact the project maintainer:
+
+- **Maintainer / Controller:** Flavio Romero
+- **Email:** [flavio.arc9@gmail.com](mailto:flavio.arc9@gmail.com)
+- **GitHub Issues:** [https://github.com/fromeroc9/testform/issues](https://github.com/fromeroc9/testform/issues)
