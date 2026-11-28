@@ -73,7 +73,7 @@ Las definiciones del usuario toman precedencia automática sobre las plantillas 
 <Tabs>
 <TabItem label="TypeScript">
 ```typescript
-import { registerResource } from '@fromeroc9/testform@beta';
+import { registerResource } from '@fromeroc9/testform';
 
 // Sobreescribir el recurso canónico testcase
 registerResource({
@@ -99,7 +99,7 @@ registerResource({
 </TabItem>
 <TabItem label="JavaScript">
 ```javascript
-const { registerResource } = require('@fromeroc9/testform@beta');
+const { registerResource } = require('@fromeroc9/testform');
 
 registerResource({
     type: 'testcase',
@@ -119,7 +119,7 @@ registerResource({
 Para conectar Testform con plataformas externas (Jira, TestRail, Zephyr, bases de datos o servicios propietarios como una `pokedex`), se registran recursos adicionales asociando sus atributos canónicos con las funciones del proveedor:
 
 ```typescript
-import { registerResource } from '@fromeroc9/testform@beta';
+import { registerResource } from '@fromeroc9/testform';
 
 registerResource({
     type: 'register-pokemon',

@@ -10,7 +10,7 @@ The resources module defines how Gherkin scenarios (`Scenario:`) are mapped into
 ## Function Signatures
 
 ```typescript
-import { registerResource, ResourceTemplate } from '@fromeroc9/testform@beta';
+import { registerResource, ResourceTemplate } from '@fromeroc9/testform';
 
 // Register a new resource type or override an existing template
 function registerResource(template: ResourceTemplate): void;
@@ -127,7 +127,7 @@ Consider registering Pokémon into a **Pokédex**, including uploading the offic
 
 ```typescript
 // .testform/resources/pokemon.ts
-import { registerResource } from '@fromeroc9/testform@beta';
+import { registerResource } from '@fromeroc9/testform';
 
 export default {
   type: 'register-pokemon',
@@ -178,7 +178,7 @@ You can override any canonical resource (such as `testcase`) to customize extrac
 
 ```typescript
 // .testform/resources/custom-testcase.ts
-import { registerResource } from '@fromeroc9/testform@beta';
+import { registerResource } from '@fromeroc9/testform';
 
 registerResource({
   type: 'testcase',
@@ -202,7 +202,7 @@ registerResource({
 The `resource` registry singleton enables inspecting and evaluating loaded templates at runtime:
 
 ```typescript
-import { resource } from '@fromeroc9/testform@beta';
+import { resource } from '@fromeroc9/testform';
 
 // Inspect all registered types
 const types = resource.getRegisteredTypes();

@@ -10,7 +10,7 @@ El módulo de recursos define cómo se traducen los escenarios Gherkin (`Scenari
 ## Firmas de las Funciones
 
 ```typescript
-import { registerResource, ResourceTemplate } from '@fromeroc9/testform@beta';
+import { registerResource, ResourceTemplate } from '@fromeroc9/testform';
 
 // Registrar un nuevo tipo de recurso o sobreescribir la plantilla de uno existente
 function registerResource(template: ResourceTemplate): void;
@@ -126,7 +126,7 @@ Imaginemos un recurso para registrar criaturas en una **Pokédex**, incluyendo l
 
 ```typescript
 // .testform/resources/pokemon.ts
-import { registerResource } from '@fromeroc9/testform@beta';
+import { registerResource } from '@fromeroc9/testform';
 
 export default {
   type: 'register-pokemon',
@@ -177,7 +177,7 @@ Puede sobreescribir cualquier recurso canónico (como `testcase`) para personali
 
 ```typescript
 // .testform/resources/custom-testcase.ts
-import { registerResource } from '@fromeroc9/testform@beta';
+import { registerResource } from '@fromeroc9/testform';
 
 registerResource({
   type: 'testcase',
@@ -201,7 +201,7 @@ registerResource({
 La instancia `resource` permite consultar e inspeccionar los templates cargados:
 
 ```typescript
-import { resource } from '@fromeroc9/testform@beta';
+import { resource } from '@fromeroc9/testform';
 
 // Consultar todos los tipos registrados
 const types = resource.getRegisteredTypes();

@@ -333,8 +333,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         
         <div class="w-full px-margin md:px-margin-tablet lg:px-margin-desktop max-w-7xl mx-auto flex flex-col items-center text-center">
           
+          <!-- General Availability Badge -->
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80 font-mono text-xs font-semibold mb-space-sm shadow-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>v1.1.1 General Availability • Latest Stable</span>
+          </div>
+
           <!-- Main Title H1 -->
-          <h1 class="font-display-lg text-display-lg md:text-[56px] text-display-lg-mobile tracking-tight text-slate-900 dark:text-white mb-space-xs mt-space-sm">
+          <h1 class="font-display-lg text-display-lg md:text-[56px] text-display-lg-mobile tracking-tight text-slate-900 dark:text-white mb-space-xs mt-space-xs">
             testform<span class="text-blue-600 dark:text-blue-400 inline-block font-extrabold">.</span>
           </h1>
           
@@ -357,7 +363,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                   <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
                   npm
                 </span>
-                <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">Global Installation</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">Global Installation • Latest</span>
               </div>
               <span class="font-label-sm text-label-sm text-slate-500 dark:text-slate-400 tracking-wider uppercase font-mono">v1.1.1 • GPL-3.0</span>
             </div>
@@ -378,9 +384,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             </div>
           </div>
 
-          <!-- Official Extension Badges -->
+          <!-- Official Extension & Ecosystem Badges -->
           <div class="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs font-mono">
-            <span class="text-slate-500 dark:text-slate-400">Official IDE Extension:</span>
+            <span class="text-slate-500 dark:text-slate-400">Official Ecosystem:</span>
             <a
               href="https://marketplace.visualstudio.com/items?itemName=fromeroc9.testform-dsl"
               target="_blank"
@@ -392,7 +398,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
                 <polyline points="16 18 22 12 16 6"></polyline>
                 <polyline points="8 6 2 12 8 18"></polyline>
               </svg>
-              <span>VS Code Marketplace</span>
+              <span>VS Code v1.0.7</span>
             </a>
             <a
               href="https://open-vsx.org/extension/fromeroc9/testform-dsl"
@@ -403,6 +409,22 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
             >
               <span class="w-2 h-2 rounded-full bg-purple-500"></span>
               <span>Open VSX Registry</span>
+            </a>
+            <a
+              href={`${base}/en/docs/integration/studio/`}
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/80 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 transition-colors font-medium shadow-xs"
+              title="Testform Studio v1.0.0 (Desktop & Web IDE)"
+            >
+              <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
+              <span>Testform Studio v1.0.0</span>
+            </a>
+            <a
+              href={`${base}/en/api/`}
+              class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/80 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors font-medium shadow-xs"
+              title="Programmatic TypeScript SDK (@fromeroc9/testform/sdk)"
+            >
+              <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+              <span>TypeScript SDK</span>
             </a>
           </div>
 
@@ -605,9 +627,160 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       </section>
 
       <!-- ========================================== -->
-      <!-- 3. WHY TESTFORM: THE NEW PARADIGM          -->
+      <!-- 3. ECOSYSTEM: THREE PILLARS & STUDIO / SDK -->
       <!-- ========================================== -->
-      <section class="w-full py-space-xl">
+      <section id="testform-ecosystem" class="w-full py-space-xl">
+        <div class="w-full px-margin md:px-margin-tablet lg:px-margin-desktop max-w-7xl mx-auto">
+          <div class="max-w-3xl mb-space-xl">
+            <div class="font-label-sm text-label-sm text-blue-600 dark:text-blue-400 uppercase tracking-widest mb-space-xs font-semibold">Unified QA Platform • General Availability</div>
+            <h2 class="font-headline-lg text-headline-lg text-slate-900 dark:text-white mb-space-sm">
+              Three Pillars Built for Code-First Quality
+            </h2>
+            <p class="font-body-lg text-body-lg text-slate-600 dark:text-slate-300">
+              Combine the declarative CLI &amp; TypeScript SDK, native VS Code IDE tooling, and the Postman-style Testform Studio into a single local-first GitOps workflow.
+            </p>
+          </div>
+
+          <!-- 3 Ecosystem Pillars Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md mb-space-lg">
+            <!-- Pillar 1: CLI & Core SDK -->
+            <div class="bg-slate-50 dark:bg-surface-container rounded-xl p-space-lg shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-500/50 transition-all border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-space-md">
+                  <div class="w-10 h-10 rounded bg-blue-100 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">terminal</span>
+                  </div>
+                  <span class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-950/70 dark:text-blue-300 dark:border-blue-800/80">
+                    v1.1.1 • Latest
+                  </span>
+                </div>
+                <h3 class="font-headline-sm text-headline-sm text-slate-900 dark:text-white mb-space-xs">
+                  1. Testform CLI &amp; Core SDK
+                </h3>
+                <p class="font-body-md text-body-md text-slate-600 dark:text-slate-400 mb-space-md">
+                  Declarative GitOps QA engine. Author Gherkin specs, run speculative <code class="font-code-sm text-blue-600 dark:text-blue-400">plan</code> / <code class="font-code-sm text-blue-600 dark:text-blue-400">apply</code> cycles, detect SHA-256 drift, and reconcile across local or cloud backends.
+                </p>
+              </div>
+              <div class="pt-space-sm border-t border-slate-200 dark:border-slate-800 flex items-center justify-between font-code-sm text-code-sm">
+                <span class="text-slate-500 dark:text-slate-400 font-mono">@fromeroc9/testform</span>
+                <a class="text-blue-600 dark:text-blue-400 hover:underline font-semibold flex items-center gap-1" href={`${base}/en/cli/`}>
+                  <span>CLI Docs</span>
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Pillar 2: VS Code Extension -->
+            <div class="bg-slate-50 dark:bg-surface-container rounded-xl p-space-lg shadow-sm hover:shadow-md hover:border-indigo-300 dark:hover:border-indigo-500/50 transition-all border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-space-md">
+                  <div class="w-10 h-10 rounded bg-indigo-100 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">code_blocks</span>
+                  </div>
+                  <span class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/70 dark:text-indigo-300 dark:border-indigo-800/80">
+                    v1.0.7 • IDE
+                  </span>
+                </div>
+                <h3 class="font-headline-sm text-headline-sm text-slate-900 dark:text-white mb-space-xs">
+                  2. Testform VS Code Extension
+                </h3>
+                <p class="font-body-md text-body-md text-slate-600 dark:text-slate-400 mb-space-md">
+                  Native Test Explorer, CodeLens inline run triggers, multi-layer LSP completions for <code class="font-code-sm text-indigo-600 dark:text-indigo-400">&#36;&#123;var.*&#125;</code> and tags, State Time Machine, and Visual Plan Diff.
+                </p>
+              </div>
+              <div class="pt-space-sm border-t border-slate-200 dark:border-slate-800 flex items-center justify-between font-code-sm text-code-sm">
+                <span class="text-slate-500 dark:text-slate-400 font-mono">fromeroc9.testform-dsl</span>
+                <a class="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold flex items-center gap-1" href={`${base}/en/docs/integration/vscode/`}>
+                  <span>IDE Guide</span>
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Pillar 3: Testform Studio (Featured Card) -->
+            <div class="bg-gradient-to-br from-cyan-50/80 via-slate-50 to-blue-50/70 dark:from-cyan-950/30 dark:via-surface-container dark:to-blue-950/30 rounded-xl p-space-lg shadow-md hover:shadow-lg hover:border-cyan-400 dark:hover:border-cyan-500/60 transition-all border border-cyan-200 dark:border-cyan-800/70 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-space-md">
+                  <div class="w-10 h-10 rounded bg-cyan-100 text-cyan-700 dark:bg-cyan-950/70 dark:text-cyan-300 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">desktop_windows</span>
+                  </div>
+                  <span class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800 border border-cyan-300 dark:bg-cyan-950/80 dark:text-cyan-300 dark:border-cyan-700">
+                    v1.0.0 • Studio
+                  </span>
+                </div>
+                <h3 class="font-headline-sm text-headline-sm text-slate-900 dark:text-white mb-space-xs">
+                  3. Testform Studio
+                </h3>
+                <p class="font-body-md text-body-md text-slate-600 dark:text-slate-300 mb-space-sm">
+                  Postman-style Desktop &amp; Web Studio for visual test management, live SSE drift inspection, JUnit/Playwright/Cucumber import, and defect reporting with Zero-DB sync.
+                </p>
+                <div class="flex flex-wrap gap-1.5 mb-space-md font-mono text-[11px]">
+                  <span class="px-2 py-0.5 rounded bg-white/80 dark:bg-surface-container-lowest text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/60">Visual Spec Editor</span>
+                  <span class="px-2 py-0.5 rounded bg-white/80 dark:bg-surface-container-lowest text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/60">Live Drift SSE</span>
+                  <span class="px-2 py-0.5 rounded bg-white/80 dark:bg-surface-container-lowest text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800/60">Defect &amp; Office Reports</span>
+                </div>
+              </div>
+              <div class="pt-space-sm border-t border-cyan-200/70 dark:border-cyan-800/50 flex items-center justify-between font-code-sm text-code-sm">
+                <span class="text-slate-600 dark:text-slate-400 font-mono">Zero-DB Desktop &amp; Web</span>
+                <a class="text-cyan-700 dark:text-cyan-400 hover:underline font-semibold flex items-center gap-1" href={`${base}/en/docs/integration/studio/`}>
+                  <span>Explore Studio</span>
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Programmatic TypeScript SDK Highlight -->
+          <div class="bg-slate-50 dark:bg-surface-container rounded-xl p-space-lg border border-slate-200 dark:border-slate-800 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
+            <div class="lg:col-span-5 space-y-space-sm">
+              <div class="inline-flex items-center gap-1.5 font-label-sm text-label-sm text-indigo-600 dark:text-indigo-400 uppercase tracking-widest font-semibold">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">sdk</span>
+                <span>Platform Automation</span>
+              </div>
+              <h3 class="font-headline-md text-headline-md text-slate-900 dark:text-white">
+                Programmatic TypeScript SDK
+              </h3>
+              <p class="font-body-md text-body-md text-slate-600 dark:text-slate-300">
+                Embed Testform's Gherkin parsers, deterministic planner, SHA-256 drift detector, and report engine directly inside custom CI bots, internal developer portals, and QA automation tools via <code class="font-code-sm text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-slate-800 px-1.5 py-0.5 rounded border border-indigo-200 dark:border-slate-700">@fromeroc9/testform/sdk</code>.
+              </p>
+              <div class="flex flex-wrap items-center gap-4 pt-space-xs">
+                <code class="font-code-sm text-code-sm px-2.5 py-1 rounded bg-slate-900 text-slate-100 border border-slate-700 font-mono">npm i -D @fromeroc9/testform</code>
+                <a class="text-indigo-600 dark:text-indigo-400 hover:underline font-label-md text-label-md font-semibold flex items-center gap-1" href={`${base}/en/api/`}>
+                  <span>SDK &amp; API Reference</span>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-[#121620] rounded-xl overflow-hidden border border-slate-700/60 shadow-lg">
+              <div class="bg-[#181d2a] px-space-md py-2 flex items-center justify-between border-b border-slate-700/50 font-code-sm text-code-sm text-slate-400">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[15px] text-indigo-400" aria-hidden="true">data_object</span>
+                  <span class="text-slate-200">qa-platform-sync.ts</span>
+                </div>
+                <span class="font-mono text-[11px] text-indigo-300">@fromeroc9/testform/sdk</span>
+              </div>
+              <div class="p-space-md font-code-sm text-code-sm bg-[#0a0e17] overflow-x-auto leading-relaxed">
+                <pre class="text-slate-200"><code><span class="text-indigo-300">import</span> &#123;
+  <span class="text-cyan-300">TestcaseParser</span>,
+  <span class="text-cyan-300">LocalBackend</span>,
+  <span class="text-cyan-300">calculatePlan</span>,
+  <span class="text-cyan-300">hashScenario</span>,
+  <span class="text-cyan-300">detectAttributeDrift</span>,
+  <span class="text-cyan-300">Diag</span>,
+&#125; <span class="text-indigo-300">from</span> <span class="text-emerald-300">'@fromeroc9/testform/sdk'</span>;
+
+<span class="text-slate-500">// Build custom QA portals, drift bots &amp; policy gates with full type safety</span></code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- 4. WHY TESTFORM: THE NEW PARADIGM          -->
+      <!-- ========================================== -->
+      <section class="w-full py-space-xl bg-slate-50 dark:bg-surface-container-lowest border-y border-slate-200 dark:border-slate-800 transition-colors duration-200">
         <div class="w-full px-margin md:px-margin-tablet lg:px-margin-desktop max-w-7xl mx-auto">
           <!-- Section Intro Header -->
           <div class="max-w-3xl mb-space-xl">
@@ -730,9 +903,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       </section>
 
       <!-- ========================================== -->
-      <!-- 4. BLOCK DRIFT BEFORE MERGE (CI)           -->
+      <!-- 5. BLOCK DRIFT BEFORE MERGE (CI)           -->
       <!-- ========================================== -->
-      <section class="w-full py-space-xl bg-slate-50 dark:bg-surface-container-lowest border-y border-slate-200 dark:border-slate-800 transition-colors duration-200">
+      <section class="w-full py-space-xl transition-colors duration-200">
         <div class="w-full px-margin md:px-margin-tablet lg:px-margin-desktop max-w-7xl mx-auto">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
             
@@ -822,9 +995,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       </section>
 
       <!-- ========================================== -->
-      <!-- 5. ROI & IMPACT CALCULATOR                 -->
+      <!-- 6. ROI & IMPACT CALCULATOR                 -->
       <!-- ========================================== -->
-      <section class="w-full py-space-xl">
+      <section class="w-full py-space-xl bg-slate-50 dark:bg-surface-container-lowest border-y border-slate-200 dark:border-slate-800 transition-colors duration-200">
         <div class="w-full px-margin md:px-margin-tablet lg:px-margin-desktop max-w-7xl mx-auto">
           <div class="max-w-2xl mb-space-lg">
             <div class="font-label-sm text-label-sm text-blue-600 dark:text-blue-400 uppercase tracking-widest mb-space-xs font-semibold">Economic Model for Engineering Leads</div>
@@ -937,9 +1110,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       </section>
 
       <!-- ========================================== -->
-      <!-- 6. BENCHMARK: TESTFORM VS TRADITIONAL      -->
+      <!-- 7. BENCHMARK: TESTFORM VS TRADITIONAL      -->
       <!-- ========================================== -->
-      <section class="w-full py-space-xl bg-slate-50 dark:bg-surface-container-lowest border-y border-slate-200 dark:border-slate-800 transition-colors duration-200">
+      <section class="w-full py-space-xl transition-colors duration-200">
         <div class="w-full px-margin md:px-margin-tablet lg:px-margin-desktop max-w-7xl mx-auto">
           <div class="max-w-3xl mb-space-xl">
             <div class="font-label-sm text-label-sm text-blue-600 dark:text-blue-400 uppercase tracking-widest mb-space-xs font-semibold">Technical &amp; Operational Matrix</div>
@@ -1064,9 +1237,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       </section>
 
       <!-- ========================================== -->
-      <!-- 7. CALL TO ACTION FINAL                     -->
+      <!-- 8. CALL TO ACTION FINAL                    -->
       <!-- ========================================== -->
-      <section class="relative w-full py-space-xl overflow-hidden">
+      <section class="relative w-full py-space-xl border-t border-slate-200 dark:border-slate-800 overflow-hidden">
         <!-- Ambient Blue Gradient -->
         <div class="absolute inset-0 bg-gradient-to-t from-blue-500/10 via-transparent to-transparent pointer-events-none -z-10"></div>
         
@@ -1162,6 +1335,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
           <div class="font-label-sm text-label-sm font-semibold uppercase tracking-wider text-slate-900 dark:text-white">Ecosystem</div>
           <ul class="space-y-space-xs font-label-md text-label-md">
             <li><a class="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href="https://github.com/fromeroc9/testform" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
+            <li><a class="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href={`${base}/en/docs/integration/studio/`}>Testform Studio (v1.0.0)</a></li>
             <li><a class="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href="https://marketplace.visualstudio.com/items?itemName=fromeroc9.testform-dsl" target="_blank" rel="noopener noreferrer">VS Code Marketplace</a></li>
             <li><a class="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href="https://open-vsx.org/extension/fromeroc9/testform-dsl" target="_blank" rel="noopener noreferrer">Open VSX Registry</a></li>
             <li><a class="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors" href="https://www.npmjs.com/package/@fromeroc9/testform" target="_blank" rel="noopener noreferrer">NPM Package</a></li>

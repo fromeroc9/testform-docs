@@ -74,7 +74,7 @@ A continuación se muestra un proveedor agnóstico que implementa el recurso `re
 
 ```typescript
 // ./custom-providers/pokedex-provider.ts
-import { IProvider, IProviderResourceHandler } from '@fromeroc9/testform@beta';
+import { IProvider, IProviderResourceHandler } from '@fromeroc9/testform';
 
 export default class PokedexProvider implements IProvider {
   public name = 'pokedex';
@@ -129,7 +129,7 @@ Cuando un proveedor soporta diferentes tipos de entidades (por ejemplo, incidenc
 
 ```typescript
 // ./custom-providers/jira.ts
-import { IProvider, IProviderResourceHandler } from '@fromeroc9/testform@beta';
+import { IProvider, IProviderResourceHandler } from '@fromeroc9/testform';
 
 export default class JiraProvider implements IProvider {
   public name = 'jira';

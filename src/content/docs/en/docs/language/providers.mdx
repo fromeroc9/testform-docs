@@ -576,7 +576,7 @@ Unlike Terraform (where Providers and Resources are rigidly coupled inside the e
 
 **Step 1: Your Resource emits attributes and defines the lifecycle (`.testform/resources/pokemon.ts`)**
 ```typescript
-import { registerResource } from '@fromeroc9/testform@beta';
+import { registerResource } from '@fromeroc9/testform';
 
 export default function() {
   registerResource({

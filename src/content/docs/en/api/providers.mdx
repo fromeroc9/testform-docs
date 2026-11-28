@@ -74,7 +74,7 @@ Below is an agnostic provider that implements the `register-pokemon` resource wi
 
 ```typescript
 // ./custom-providers/pokedex-provider.ts
-import { IProvider, IProviderResourceHandler } from '@fromeroc9/testform@beta';
+import { IProvider, IProviderResourceHandler } from '@fromeroc9/testform';
 
 export default class PokedexProvider implements IProvider {
   public name = 'pokedex';
@@ -129,7 +129,7 @@ When a provider manages different types of entities (e.g., test cases `issue`, t
 
 ```typescript
 // ./custom-providers/jira.ts
-import { IProvider, IProviderResourceHandler } from '@fromeroc9/testform@beta';
+import { IProvider, IProviderResourceHandler } from '@fromeroc9/testform';
 
 export default class JiraProvider implements IProvider {
   public name = 'jira';
