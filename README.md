@@ -15,7 +15,7 @@
   <a href="https://marketplace.visualstudio.com/items?itemName=fromeroc9.testform-dsl"><img src="https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white" alt="VS Code Marketplace" /></a>
   <a href="https://open-vsx.org/extension/fromeroc9/testform-dsl"><img src="https://img.shields.io/badge/Open%20VSX-Registry-9E00FF?style=flat-square&logo=eclipseche&logoColor=white" alt="Open VSX Registry" /></a>
   <a href="https://github.com/fromeroc9/testform"><img src="https://img.shields.io/badge/core-testform-0284C7?style=flat-square&logo=github&logoColor=white" alt="Core Repository" /></a>
-  <a href="https://github.com/fromeroc9/testform/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="License" /></a>
+  <a href="https://github.com/fromeroc9/testform/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-(MIT_AND_CC--BY--4.0)-blue?style=flat-square" alt="License" /></a>
 </p>
 
 ---
@@ -208,7 +208,7 @@ Deployments are fully automated via GitHub Actions:
 
 ## 📄 License
 
-This documentation portal is open-source software licensed under the **[GPL-3.0-or-later](https://github.com/fromeroc9/testform/blob/main/LICENSE)**.
+This documentation portal is open-source software licensed under the **[MIT and CC-BY-4.0](LICENSE)**.
 
 Developed and maintained by **Flavio Romero** (<flavio.arc9@gmail.com>).
 
