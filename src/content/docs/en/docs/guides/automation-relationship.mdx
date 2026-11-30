@@ -16,7 +16,7 @@ It is essential not to confuse a **Testform Provider** with an automated **Test 
 
 | Concept | What is it? | Examples | Role in Testform |
 |---|---|---|---|
-| **Provider** | Management Platform & State Ledger | `local`, `github`, `gitlab`, `jira` | Manages state storage (`testform.state`), distributed locking (`.lock`), and remote cloud issue synchronization. |
+| **Provider** | Resource adapter | `local`, `github`, `gitlab`, or a custom implementation | Reconciles managed resources through the selected provider. State storage and locking belong to the configured backend. |
 | **Test Runner** | Test Automation Execution Engine | `Playwright`, `Cypress`, `Fetch/Supertest`, `K6`, `Artillery` | Launches browser windows, dispatches HTTP calls, and benchmarks socket network latencies. |
 
 > [!IMPORTANT]

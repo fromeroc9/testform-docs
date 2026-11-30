@@ -42,7 +42,7 @@ Feature: Cancelacion de Pedidos Pendientes
 
 ## 2. El Recurso `testrun`
 
-El recurso `testrun` captura la ejecucion historica e inmutable de un conjunto de pruebas contra una version especifica de la aplicacion.
+El recurso `testrun` registra una ejecución contra una versión o commit específico. Su archivo Gherkin y las actualizaciones posteriores siguen siendo archivos del workspace revisables y modificables.
 
 - **Ubicacion Estandar:** `tests/runs/*.run.feature`
 - **Ubicacion de Identidad:** Sobre el `Feature:` con prefijo `@tr-*` (ejemplo: `@tr-regression-build-412`). **1 archivo `.run.feature` = 1 ejecucion completa**.
@@ -102,7 +102,7 @@ Testform calcula de forma totalmente automática el estado consolidado (`status`
 
 ### Persistencia Compacta en el Ledger (`testform.state`)
 
-Para garantizar un tamaño mínimo del archivo de estado y compatibilidad universal entre proveedores (Local, GitHub, Jira, GitLab), el `testrun` persiste sus ejecuciones como un mapa clave-valor ligero:
+Para mantener compactos los datos de ejecución registrados, los recursos `testrun` guardan sus ejecuciones como un mapa clave-valor. Su interpretación sigue siendo específica del provider:
 
 ```json
 {
@@ -311,9 +311,7 @@ El parser de Testform separa en dos estructuras independientes:
 ### 4. Desacoplamiento de Providers en Generación de Contenido
 El Core de Testform no impone sintaxis de Markdown; cada provider es responsable de transformar los pasos Gherkin al formato que su API remota requiere:
 - **GitHub / GitLab Provider:** Genera bloques Markdown ` ```gherkin ... ``` ` a través de `buildGitHubTestcaseBody(s)`.
-- **Jira Provider:** Formatea en ADF o `{code:gherkin}`.
-- **Azure DevOps Provider:** Formatea en HTML `<pre><code>`.
-- **Xray / TestRail Provider:** Mapea pasos en campos tabulares estructurados.
+- **Providers personalizados:** Pueden formatear contenido para Jira, Azure DevOps, Xray, TestRail u otras APIs mediante su propia implementación. Estos formatos no son providers integrados.
 
 ### 5. Convención de Direccionamiento Estilo Terraform y Paridad con Providers
 En la ejecución de `testform plan`, `testform apply` y `testform refresh`:
@@ -346,7 +344,7 @@ En lugar de forzar y micro-gestionar el estado nativo del issue (`state: open/cl
 
 ## Recursos Personalizados (*Custom Resources*)
 
-Además de los recursos nativos (`testcase`, `testrun`, `testplan`, `bug`), Testform permite registrar **plantillas de recursos personalizadas** para mapear escenarios Gherkin hacia cualquier API externa (Jira, Zephyr, Azure DevOps, o servicios propietarios).
+Además de los recursos nativos (`testcase`, `testrun`, `testplan`, `bug`), Testform permite registrar plantillas personalizadas. Jira, Zephyr, Azure DevOps u otra API solo funcionarán si se carga la implementación de provider/recurso correspondiente; no son proveedores integrados.
 
 ### Carga Automática por Convención
 

@@ -26,10 +26,16 @@ test.describe('@tc-auth-001 User authentication', () => {
 });
 ```
 
-## Orchestration via `testform suite`
+## Integration workflow
 
-When executing `testform suite -tags="@smoke"`, Testform:
-1. Resolves the `@smoke` query to matching feature files.
-2. Dispatches `npx playwright test --grep "@tc-auth-001"`.
-3. Ingests execution timings, stack traces, and screenshots, registering the immutable `@tr-[id]` run artifact.
+Testform does not launch Playwright automatically. Create or update a testrun with `testform spec`, execute the runner separately, and import the generated result:
+
+```bash
+testform spec testrun new -title="Authentication E2E"
+testform spec testrun add -target="@tr-1" -case="@tc-auth-001"
+npx playwright test --reporter=json > test-results.json
+testform import --results test-results.json --target "testruns/authentication.run.feature"
+```
+
+The supported result formats registered by the CLI are JUnit XML, Cucumber JSON, and Playwright JSON. Confirm the reporter produces a compatible JSON file before documenting automation-specific commands.
 

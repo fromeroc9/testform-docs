@@ -2,290 +2,192 @@
 title: "main.yml Specification"
 ---
 
+Testform uses YAML configuration plus Gherkin `.feature` specifications. `main.yml` selects the CLI version, state backend, provider, variables, locals, and resource metadata. It is not HCL; Terraform influences the workflow and reference vocabulary only.
 
-The `main.yml` file is the central workspace configuration manifest. It configures the required Testform version, state storage backend, external providers, artifact scopes, and custom metadata fields schema.
+## Prerequisites
 
-## Schema Overview
+Run commands from a directory whose project root contains `main.yml` (or another recognized Testform configuration filename). Keep remote credentials in environment variables or the Testform credential store, not in YAML.
+
+## Minimal configuration
 
 ```yaml
-# main.yml
 testform:
   required_version: ">= 1.0.0"
   backend:
-    local:
-      path: "testform.state"
+    local: {}
 
-# 1. Provider Configuration (GitHub, Jira, GitLab, Local)
-provider:
-  github:
-    owner: "my-organization"
-    repository: "my-application"
-    project_number: 12
-    token_env: "GITHUB_TOKEN"
-
-# 2. Input Variables and Local Values
-variable:
-  app_url:
-    type: string
-    description: "Base application URL"
-    default: "https://www.saucedemo.com"
-  environment:
-    type: string
-    default: "dev"
-
-locals:
-  base_url: "${var.app_url}"
-  api_health: "${local.base_url}/health"
-
-# 3. Test Resources Declaration (resource)
-# Strictly allows: testcase, testrun, testplan (and global)
-resource:
-  global:
-    scaffold:
-      directory: "tests"
-      attach: "attachments"
-    fields:
-      - name: priority
-        source: "tag"
-        enum: ["@low", "@medium", "@high", "@critical"]
-        default: "@medium"
-  testcase:
-    match: "*.case.feature"
-    scaffold:
-      directory: "tests/features"
-      filename: "{slug}.case.feature"
-      attach: "attachments/testcases"
-    fields:
-      - name: module
-        source: "step"
-        required: true
-  testrun:
-    match: "*.run.feature"
-    scaffold:
-      directory: "tests/runs"
-      filename: "{slug}.run.feature"
-      attach: "attachments/testruns"
-    fields:
-      - name: environment
-        source: "step"
-        default: "qa"
-  testplan:
-    match: "*.plan.feature"
-    scaffold:
-      directory: "tests/plans"
-      filename: "{slug}.plan.feature"
-      attach: "attachments/plans"
-  bug:
-    match: "*.bug.feature"
-    scaffold:
-      directory: "tests/bugs"
-      filename: "{slug}.bug.feature"
-      attach: "attachments/bugs"
-```
-
-## Compilation and Configuration Processing Pipeline
-
-Testform compiles and resolves all configuration layers via a sequential in-memory pipeline:
-```text
- ┌────────────────┐   ┌────────────────┐   ┌────────────────┐
- │    main.yml    │   │ variables.yml  │   │  resource.yml  │
- └───────┬────────┘   └───────┬────────┘   └───────┬────────┘
-         │                    │                    │
-         ▼                    ▼                    ▼
-   [PHASE 1: IN-MEMORY DISCOVERY & SYMBOL SCHEMA MERGE]
-         │
-         ▼
-   [PHASE 2: VALUE INGESTION & PRECEDENCE (*.vars.yml, CLI)]
-         │
-         ▼
-   [PHASE 3: STATIC TYPE & AST VALIDATION (enum, condition)]
-         │
-         ▼
-   [PHASE 4: LOCALS & HCL FUNCTION EVALUATION]
-         │
-         ▼
-   [PHASE 5: INJECTION INTO GHERKIN RESOURCES (*.case.feature) + DAG]
-         │
-         ▼
-   [PHASE 6: RECONCILIATION DIFF AGAINST testform.state (plan / apply)]
-```
-
----
-
-## 1. `backend` Block
-
-Defines where the state ledger (`testform.state`) resides and how distributed mutex locks are acquired:
-
-| Type (`type`) | Description | Required Parameters |
-| :--- | :--- | :--- |
-| `local` | Local file storage (intended for solo development and testing). | `path` |
-| `oci` | Oracle Cloud Infrastructure Object Storage with ETag conditional locking. | `namespace`, `bucket`, `object_name`, `tenancy_id` |
-| `s3` | Amazon S3 with distributed mutex locking via Amazon DynamoDB. | `bucket`, `key`, `dynamodb_table`, `region` |
-| `azure` | Azure Blob Storage with exclusive lease locking. | `storage_account`, `container`, `blob_name` |
-| `gcs` | Google Cloud Storage with object generation preconditions. | `bucket`, `prefix` |
-
----
-
-## 2. `resource` Block: Gherkin Resource Governance
-
-In Testform, the managed testing artifacts (`testcase`, `testrun`, `testplan`) are **Resources**, following Terraform architecture. To prevent misconfigurations, Testform **strictly validates** that only authorized resource types are declared: `testcase`, `testrun`, `testplan` (and `global` for common inherited rules).
-
-To prevent `main.yml` from becoming bloated, Testform supports declaring the `resource:` block directly in `main.yml` or inside an independent modular file **`resource.yml`** (or `resource.yaml`).
-
-### Data Flow: From Gherkin to `resource.ts` and the Remote Provider
-
-The declared `fields` are not direct API attributes, but the **quality contract for the Gherkin author**. The `resource.ts` adapter maps and extracts those fields to feed the remote Provider:
-
-```text
-  Gherkin (.feature)            resource.yml                   resource.ts                   Provider (GitHub/Jira)
- ┌──────────────────────┐      ┌────────────────────────┐     ┌───────────────────────┐     ┌──────────────────────┐
- │ @high @tc-login-001  │      │ resource:              │     │ resource.registry({   │     │ GitHub Project V2    │
- │ Scenario: Login      │      │   global:              │     │   fields: [           │     │   Status: "Done"     │
- │   * field module =   │ ──►  │     fields: [module,   │ ──► │     custom_fields:    │ ──► │   Project: "HT 360"  │
- │     "auth"           │      │       priority,        │     │       s.custom.fields │     │   Module: "auth"     │
- │                      │      │       Status]          │     │   ]                   │     │   Priority: "high"   │
- └──────────────────────┘      └────────────────────────┘     └───────────────────────┘     └──────────────────────┘
-```
-
-### Modular Structure in `resource.yml`
-
-```yaml
-# resource.yml
-resource:
-  # 1. Workspace-wide rules inherited by ALL resources
-  global:
-    scaffold:
-      filename: "{YYYYMMDD}_{HHmmss}"
-    fields:
-      - name: project
-        source: step
-        required: true
-        default: "Hirent Talent 360"
-      - name: assignees
-        source: step
-        required: true
-        default: "fromeroc9"
-      - name: priority
-        source: tag
-        enum: ["@low", "@medium", "@high"]
-        default: "@medium"
-      - name: Status
-        source: step
-        required: true
-        default: "Done"
-
-  # 2. testcase Resource (*.case.feature)
-  testcase:
-    match: "*.case.feature"
-    identity: "tc-*"
-    fields:
-      - name: module
-        source: step
-        required: true
-      - name: functional
-        source: step
-        required: true
-
-  # 3. testrun Resource (*.run.feature)
-  testrun:
-    match: "*.run.feature"
-    identity: "tr-*"
-    fields:
-      - name: startDate
-        source: step
-      - name: endDate
-        source: step
-
-  # 4. testplan Resource (*.plan.feature)
-  testplan:
-    match: "*.plan.feature"
-    identity: "tp-*"
-    fields: []
-```
-
-## 3. `fields` Declaration: `source` and `enum`
-
-In Testform, custom fields are declared within `scopes.<scope>.fields` or `scopes.global.fields`. They are configured using the following core properties:
-
-- **`source` (Extraction Origin & Governance Rules):** Instructs Testform where to read the field value from:
-  - `tag`: Extracted exclusively from scenario or feature tags (e.g., `@high` -> field `priority` gets `"@high"`).
-    :::note[Strict Governance Rule]
-    If a field is declared with `source: "tag"`, it is **strictly forbidden** to declare it as a step (`* field <name> = ...` or `* set <name> = ...`). The policy engine will raise a blocking `tag-field-as-step` error.
-    :::
-  - `step`: Defined via a Gherkin step using the `* field <name> = <value>` directive (e.g., `* field module = auth`, `* field severity = @major`). Metadata fields must never use `* set`.
-- **`enum` (Allowed Values):** Closed list of valid values for the field (e.g., `["@low", "@medium", "@high"]`).
-- **`required` (Mandatory):** Boolean flag requiring the scenario to provide a value (or have a default). If missing, `testform validate` raises a policy violation.
-- **`default` (Default Value):** Value automatically assigned when not explicitly provided in the scenario.
-
-## 4. Provider Configuration (`provider`)
-
-Testform supports remote issue trackers (such as GitHub and GitLab) as well as a completely offline local provider (`local`).
-
-### Local Provider (`provider: local`)
-
-The local provider allows managing testcases, runs, and plans without relying on any external cloud service or network credentials. All simulated issues, comments, and project fields are saved locally into `.testform/data.json` (with seamless automatic migration if an older `.testform/cache/data.json` file is present).
-
-This is ideal for offline development, air-gapped environments, or solo verification:
-
-```yaml
-# Direct scalar mode
-provider: local
-```
-
-Or using dictionary syntax:
-
-```yaml
 provider:
   local: {}
+
+resource:
+  testcase:
+    match: "*.case.feature"
+    directory: "testcase"
+    filename: "{slug}.case.feature"
 ```
 
-When using `provider: local`, `testform plan` and `testform apply` assign local IDs prefixed with `local:<number>` (such as `local:1`, `local:2`), guaranteeing complete offline reproducibility.
+This example is valid core structure: `backend` is nested under `testform`, while `provider` and `resource` are root keys.
 
-:::caution[Git Persistence and `.gitignore`]
-Your `.feature` files and `main.yml` remain the source of truth, while the simulated database for the local provider lives in `.testform/data.json`.
-- If you commit `testform.state` to Git to preserve execution history and `local:<n>` IDs, **commit `.testform/data.json` as well** (see the `.gitignore` rules in [The .testform Directory](../../cli/directories)).
-- In **Pull Request workflows**, avoid running `testform apply` inside PR branches when tracking those JSON files in Git; apply only after merging to `main` (see [Pull Request Workflow with `provider: local`](../integration/ci-cd-github#pull-request-workflow-with-provider-local)).
-:::
+## GitHub configuration
 
-### GitHub Provider (`provider.github`)
-
-Synchronizes test resources as issues and project items in GitHub Projects V2. Testform supports both human-readable project numbers (`projectId: 12`) and GraphQL node IDs (`projectId: "PVT_kwDOB12345"`).
+The YAML keys consumed by the GitHub mapping are `owner`, `repository`, `project_id`, and `token_env`:
 
 ```yaml
+testform:
+  required_version: ">= 1.0.0"
+  backend:
+    github:
+      repository: "my-organization/testform-state"
+      branch: "main"
+      path: "project.state"
+
 provider:
   github:
     owner: "my-organization"
     repository: "my-application"
-    projectId: 12
+    project_id: 12
     token_env: "GITHUB_TOKEN"
 ```
 
-| Parameter | Description | Required |
-| :--- | :--- | :--- |
-| `owner` | GitHub organization or username owning the repository. | Yes |
-| `repository` | GitHub repository name. | Yes |
-| `projectId` | Numeric or GraphQL project ID in GitHub Projects V2. | No |
-| `token_env` | Environment variable name providing the personal access token (default `GITHUB_TOKEN`). | No |
+`Config.getGitHub()` maps `project_id` to the internal `projectId` value. `project_number` and `projectId` are not the documented YAML input spelling.
 
-Authentication tokens are securely injected via the `GITHUB_TOKEN` environment variable or the custom variable designated in `token_env`.
+## Root arguments
 
-### GitLab Provider (`provider.gitlab`)
+| Argument | Location | Required | Description |
+| :--- | :--- | :---: | :--- |
+| `required_version` | `testform` | No | CLI version constraint. |
+| `required_providers` | `testform` | No | Declares custom provider sources and optional versions. |
+| `backend` | `testform` or root | No | Selects state storage; dictionary form is recommended. |
+| `provider` | root | No | Selects the built-in or custom provider. Defaults to `local` when absent. |
+| `resource` | root or `resource.yml` | No | Defines global rules and supported resource scopes. |
+| `variable` | root | No | Declares input variables. |
+| `locals` | root | No | Declares derived local values. |
 
-Synchronizes test resources with issues in GitLab projects:
+Root `backend` remains supported for compatibility, but the checked-in demo and this reference use `testform.backend`.
+
+## Backend argument
 
 ```yaml
-provider:
-  gitlab:
-    projectId: 12345678
-    token_env: "GITLAB_TOKEN"
+testform:
+  backend:
+    s3:
+      bucket: "company-testform-state"
+      key: "qa/testform.state"
+      region: "us-east-1"
 ```
 
-## 5. Input Variables (`variable:`) and Local Values (`locals:`)
+The recognized backend selectors are `local`, `s3`, `azurerm`, `gcs`, `github`, `http`/`rest`, and `custom`. `oci` is accepted and constructed with `S3Backend` using an OCI-compatible endpoint derived from `namespace` and `region`. See [Multi-Cloud Backends](../guides/multi-cloud-backends).
 
-Testform allows parameterizing both Gherkin step texts and tag metadata through input variables and locally computed values:
+Remote backends must be initialized with `testform init` before normal state operations. The `local` implementation uses the standard `testform.state` filename unless a CLI/state API provides a separate custom state path.
 
-- **`variable:`**: Variable declaration with data type (`string`, `number`, `boolean`), description, allowed catalog `enum: [...]`, `validation:` constraints, and default values.
-- **`locals:`**: Computed values and derived expressions evaluated via the sandboxed AST engine (`${var.name}`, `${local.name}`, `${lower()}`, `${format()}`).
+## Resource configuration
 
-For further information on precedence hierarchies and type rules, refer to the [Variables and Types Guide](/docs/language/variables).
+Resource types allowed by core are:
 
+| Type | Purpose |
+| :--- | :--- |
+| `global` | Workspace-wide fields and scaffold defaults. |
+| `testcase` | Test case `.feature` resources. |
+| `testrun` | Execution-run `.feature` resources. |
+| `testplan` | Plan `.feature` resources. |
+| `bug` | Defect `.feature` resources. |
+
+```yaml
+resource:
+  global:
+    fields:
+      priority:
+        source: "tag"
+        enum: ["@low", "@medium", "@high"]
+        default: "@medium"
+
+  testcase:
+    match: "*.case.feature"
+    directory: "testcase"
+    filename: "{slug}.case.feature"
+    fields:
+      module:
+        source: "step"
+        required: true
+
+  testrun:
+    match: "*.run.feature"
+    directory: "testruns"
+    filename: "{slug}.run.feature"
+
+  testplan:
+    match: "*.plan.feature"
+    directory: "testplans"
+    filename: "{slug}.plan.feature"
+
+  bug:
+    match: "*.bug.feature"
+    directory: "bugs"
+    filename: "{slug}.bug.feature"
+```
+
+## Resource arguments
+
+| Argument | Applies to | Description |
+| :--- | :--- | :--- |
+| `match` | resource scope | File pattern used to recognize that scope. |
+| `identity` | resource scope | Identity-tag pattern; defaults include `tc-*`, `tr-*`, `tp-*`, and `bg-*`. |
+| `directory` | resource scope | Scaffold directory; accepted directly on the scope as in the demo. |
+| `filename` | resource scope | Scaffold filename template. |
+| `scaffold` | global or scope | Container for `directory`, `filename`, and `attach`; core also supports direct `directory` and `filename` keys. |
+| `fields` | global or scope | Field metadata, accepted as a map or list. |
+
+`Config.load()` automatically reads `resource.yml` or `resource.yaml` beside `main.yml` and merges it into the in-memory configuration. Inline values take precedence on overlapping scope keys.
+
+## Field arguments
+
+| Argument | Required | Description |
+| :--- | :---: | :--- |
+| `name` | List form only | Field name; in map form, the map key supplies it. |
+| `source` | No | `tag`/`tags` extracts from tags; other values normalize to `step`. |
+| `required` | No | Marks the value as required. |
+| `default` | No | Provides a value when one is not declared. |
+| `enum` or `values` | No | Restricts accepted values. |
+
+Example Gherkin for a step-backed field:
+
+```gherkin
+@testcase
+Feature: Sign in
+
+  @tc-01
+  Scenario: Valid credentials
+    * field module = "auth"
+    Given the user has a valid account
+```
+
+:::note[Validation boundary]
+The field configuration describes Testform metadata extraction. The exact policy behavior is implemented in the parser and policy catalog; providers receive normalized lifecycle data rather than the YAML block verbatim.
+:::
+
+## Variables and locals
+
+```yaml
+variable:
+  environment:
+    type: string
+    default: "qa"
+
+locals:
+  run_label: "${var.environment}-regression"
+```
+
+These are YAML Testform expressions. They do not turn the file into Terraform HCL.
+
+## Verification
+
+```bash
+testform validate
+testform plan
+```
+
+Use `validate` for local configuration and specification checks; use `plan` to inspect the calculated state changes before `apply`.
+
+## Source boundaries
+
+The authoritative configuration rules are `Config` in `src/core/config.ts`, including `getGitHub()`, `getBackend()`, `getScopeConf()`, and `normalizeFields()`. The checked-in demo's `testform-demo/main.yml` confirms `testform.backend`, `provider.github.project_id`, and the five-resource configuration shape.

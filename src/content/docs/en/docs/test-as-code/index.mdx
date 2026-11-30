@@ -17,8 +17,8 @@ Test-as-Code translates the principles that revolutionized modern infrastructure
 
 1. **Git Versioning:** Test cases live alongside application source code in the same repository and evolve within the same PRs.
 2. **Declarative Paradigm:** Engineers specify the desired state in Gherkin files; the reconciliation engine calculates the operations required to match it.
-3. **Idempotency:** Executing `testform apply` once or ten times produces the exact same end state across remote systems.
-4. **Cryptographic State Ledger:** An immutable state file stores SHA-256 hashes of every declared resource to detect out-of-band drift automatically.
+3. **Convergent workflow:** Repeated planning and applying is intended to converge on the same desired state; the result still depends on provider and backend semantics.
+4. **Recorded State Ledger:** The JSON state file stores resource identity, provider metadata, attributes, and hashes used by plan/apply reconciliation.
 
 ## The Three-State Model
 
@@ -32,21 +32,21 @@ Test-as-Code translates the principles that revolutionized modern infrastructure
                                v
 +-------------------------------------------------------------+
 | 2. Known State (Ledger)                                     |
-|    testform.state (Local / OCI / S3 / Azure / GCS)          |
-|    Immutable registry of resource identities, metadata, sha |
+|    testform.state (local or configured remote backend)       |
+|    Resource identities, metadata, serial, and hashes         |
 +------------------------------+------------------------------+
                                |
                                v
 +-------------------------------------------------------------+
 | 3. Actual State (Providers)                                 |
-|    GitHub Projects V2 / GitLab / Jira API                   |
-|    Live remote entities reconciled during each diff cycle   |
+|    Built-in local / GitHub / GitLab provider                 |
+|    or an explicitly loaded custom provider                   |
 +-------------------------------------------------------------+
 ```
 
 ## The State Ledger (testform.state)
 
-The state ledger is a JSON document serving as the single source of truth for Testform. It includes:
+The state ledger is a JSON document recording the state known to Testform. The declarative source remains the workspace (`main.yml` and Gherkin files). It includes:
 
 ```json
 {

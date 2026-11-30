@@ -88,7 +88,7 @@ A diferencia de enfoques heredados monolíticos, el estado desacopla la **identi
 
 | Campo | Tipo | Descripción |
 | :--- | :--- | :--- |
-| `address` | `string` | Dirección canónica lógica: `[namespace.]basename.[scope].feature.[@tag]`. Si mueves un archivo de carpeta, el `address` permanece inmutable y Testform preserva la sincronización remota sin recrear recursos. |
+| `address` | `string` | Dirección canónica lógica: `[namespace.]basename.[scope].feature.[@tag]`. El direccionamiento estable y el comportamiento del provider deben revisarse en el plan al mover archivos. |
 | `physicalAddress` | `string` | Dirección física exacta en disco: `path + tag` para `testcase` y `bug`, o `path` (+ `tag` opcional) para `testrun` y `testplan`. |
 | `path` | `string` | Ruta física del archivo relativa al scaffold o proyecto (ej. `tests/features/cart.case.feature`). |
 | `tag` | `string` | *(Opcional en runs y plans, obligatorio en cases y bugs)* Identificador atómico (`@tc-01`, `@tr-01`, `@tp-01`, `@bg-01`). |
@@ -135,7 +135,7 @@ Testform opera de manera bidireccional y transparente con ambas identidades en t
 | :--- | :--- | :--- |
 | **Estructura** | Un único string plano gigante:<br/>`tests/features/folder1/a.case.feature.@tc-01` | Estructurado y desacoplado:<br/>`address`: `[ns.]basename.@tag`<br/>`path`: `folder1/a.case.feature`<br/>`tag`: `@tc-01`<br/>`physicalAddress`: `folder1/a.case.feature.@tc-01` |
 | **Archivos con igual nombre** (`folder1/a` vs `folder2/a`) | No colisionaban porque el string incluía la ruta física completa. | **No colisionan:** Si no hay `@ns`, adopta automáticamente la ruta física (`folder1/a...` vs `folder2/a...`), **igual de seguro que el viejo**. |
-| **Al mover un archivo de carpeta** | **Catastrófico:** El string `identity` cambiaba, Testform creía que era un caso nuevo, **borraba el Issue en GitHub/Jira y creaba uno nuevo**, perdiendo todo el historial. | **Seguro:** Si tiene `@ns` o nombre único, el `address` permanece inmutable. Testform solo actualiza el `path` en el estado sin tocar el Issue remoto. |
+| **Al mover un archivo de carpeta** | Una identidad derivada de la ruta puede tratarse como recurso nuevo y requerir reconciliación explícita de estado/provider. | El namespacing estable puede preservar una dirección lógica entre movimientos; verifica el plan antes de aplicar operaciones remotas. |
 | **Tag en `testrun` y `testplan`** | Se pegaba obligatoriamente al final del path (`path.@tr-1`) o quedaba como path crudo. | **Opcional y limpio:** Puedes usar `folder1/a.run.feature.@tr-01` o simplemente `folder1/a.run.feature`. |
 | **Búsqueda y targeting (`-target`)** | Forzado a buscar por coincidencia de subcadenas o el path completo. | **Polimórfico:** Puedes targetear por tag (`@tc-01`), por dirección lógica (`a.case.feature.@tc-01`), o por ruta física (`folder1/a.case.feature.@tc-01`). |
 | **En los Testruns (`Rule: ...`)** | Podías referenciar por path o nombre de feature. | Acepta **path físico** (`folder1/a.case.feature`), **namespace** (`checkout.a.case.feature`) o **nombre base** (`a.case.feature`). |

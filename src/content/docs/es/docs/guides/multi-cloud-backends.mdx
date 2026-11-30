@@ -1,21 +1,55 @@
 ---
 title: "Backends Multi-Cloud"
-description: "Configura el almacenamiento remoto del estado de Testform en OCI, AWS S3, Azure Blob Storage y Google Cloud Storage usando la sintaxis en modo diccionario."
+description: "Configura el estado de Testform con backends locales, compatibles con S3, Azure, GCS, GitHub, HTTP o personalizados."
 ---
 
-Configura el almacenamiento remoto y seguro del ledger de estado (`testform.state`) en la nube de tu preferencia dentro de `main.yml` usando **modo diccionario** bajo `testform.backend`.
+Un backend almacena el ledger de estado de Testform. Está separado del proveedor: el backend gestiona estado y el proveedor gestiona recursos de prueba remotos.
 
-> [!IMPORTANT]
-> Cualquier backend remoto requiere ejecutar `testform init` antes de usar `plan`, `apply`, `refresh` o `destroy`. Para conocer las reglas completas del bloque `backend`, consulta [Backends y Almacenamiento de Estado](/testform-docs/es/docs/language/backends/).
+## Requisitos
 
-## 1. Oracle Cloud Infrastructure (OCI Object Storage)
+Configura el backend bajo `testform.backend`, instala el driver requerido por el backend y ejecuta:
 
-El backend de OCI almacena el estado en un bucket de Object Storage compatible con S3 utilizando endpoints regionales por `namespace`:
+```bash
+testform init
+```
+
+`State` exige inicialización para un backend no local y reporta cambios de configuración hasta volver a inicializar.
+
+:::caution[Backend y proveedor son distintos]
+`testform.backend.github` almacena estado. `provider.github` gestiona recursos de prueba remotos. Ninguno demuestra por sí solo que ocurrió una sincronización exitosa.
+:::
+
+## Referencia de selectores
+
+| Selector | Implementación | Argumentos requeridos o importantes |
+| :--- | :--- | :--- |
+| `local` | `LocalBackend` | usa `testform.state`; una ruta separada proviene de CLI/construcción de estado, no de este diccionario |
+| `s3` | `S3Backend` | `bucket`; opcionales `key`, `region`, `dynamodb_table`, `profile`, `endpoint`, `forcePathStyle` |
+| `oci` | Modo compatible de `S3Backend` | `bucket`, `namespace`; opcionales `key`, `region` y opciones del endpoint S3 |
+| `azurerm` | `AzureRMBackend` | `storage_account_name`, `container_name`; `key` opcional; autenticación con `connection_string` o `AZURE_STORAGE_CONNECTION_STRING` |
+| `gcs` | `GCSBackend` | `bucket`; opcionales `prefix`, `credentials` |
+| `github` | `GitHubBackend` | `owner`/`repository` o `repository: owner/repo`; opcionales `branch`, `path`, `token_env` |
+| `http` / `rest` | `HTTPBackend` | `address`; opcionales direcciones de lock/unlock, métodos, cabeceras y autenticación HTTP |
+| `custom` | `CustomBackend` | `source` y argumentos propios del backend |
+
+## Amazon S3
 
 ```yaml
-# main.yml
 testform:
-  required_version: ">= 1.0.0"
+  backend:
+    s3:
+      bucket: "empresa-testform-state"
+      key: "qa/testform.state"
+      region: "us-east-1"
+      dynamodb_table: "testform-locks"
+```
+
+La implementación usa AWS SDK; `dynamodb_table` habilita el bloqueo respaldado por DynamoDB. Las credenciales se resuelven con la cadena del SDK salvo que se seleccione un perfil compatible.
+
+## Oracle Cloud Infrastructure (modo S3)
+
+```yaml
+testform:
   backend:
     oci:
       namespace: "mi-tenancy-namespace"
@@ -24,65 +58,89 @@ testform:
       region: "us-ashburn-1"
 ```
 
-Variables de entorno S3-compatibles de OCI (Customer Secret Keys):
-- `AWS_ACCESS_KEY_ID`
-- `AWS_SECRET_ACCESS_KEY`
-- `AWS_REGION`
+`State` enruta tanto `s3` como `oci` a `S3Backend`. OCI no tiene una clase backend independiente: `S3Backend` deriva:
 
-## 2. Amazon Web Services (AWS S3 + DynamoDB)
-
-Utiliza un bucket de S3 para almacenar el archivo de estado y una tabla de DynamoDB opcional para el bloqueo distribuido con mutex:
-
-```yaml
-# main.yml
-testform:
-  required_version: ">= 1.0.0"
-  backend:
-    s3:
-      bucket: "empresa-testform-tfstate"
-      key: "core/testform.state"
-      region: "us-east-1"
-      dynamodb_table: "testform-locks"
-      encrypt: true
+```text
+https://<namespace>.compat.objectstorage.<region>.oraclecloud.com
 ```
 
-Variables de entorno requeridas:
-- `AWS_ACCESS_KEY_ID`
-- `AWS_SECRET_ACCESS_KEY`
-- `AWS_REGION`
+si existe `namespace` y no se configura `endpoint`. Usa credenciales compatibles con S3 aceptadas por AWS SDK. No describas OCI como código backend independiente.
 
-## 3. Microsoft Azure Blob Storage (`azurerm`)
-
-Almacena el estado en Azure Blob Storage con arrendamiento exclusivo (*blob leases*) para garantizar exclusión mutua:
+## Azure Blob Storage
 
 ```yaml
-# main.yml
 testform:
-  required_version: ">= 1.0.0"
   backend:
     azurerm:
-      resource_group_name: "rg-testform-qa"
+      resource_group_name: "rg-testform"
       storage_account_name: "empresatestform"
       container_name: "tfstate"
       key: "qa/testform.state"
 ```
 
-Variable de entorno requerida:
-- `AZURE_STORAGE_CONNECTION_STRING` (o `connection_string` mediante `-backend-config` sin commitear secretos en Git).
+`AzureRMBackend` requiere una cadena de conexión desde `connection_string` o `AZURE_STORAGE_CONNECTION_STRING`. Usa el contenedor y clave configurados, y obtiene un lease del blob para el bloqueo.
 
-## 4. Google Cloud Storage (`gcs`)
+:::caution[Secretos]
+No guardes cadenas de conexión, claves ni tokens en el repositorio. Inyéctalos durante la ejecución o usa el mecanismo de credenciales compatible.
+:::
 
-Utiliza GCS con precondiciones de generación (`ifGenerationMatch: 0` sobre `<state>.tflock`) para bloqueos concurrentes:
+## Google Cloud Storage
 
 ```yaml
-# main.yml
 testform:
-  required_version: ">= 1.0.0"
   backend:
     gcs:
       bucket: "empresa-testform-state"
-      prefix: "qa-environments"
+      prefix: "qa"
+      credentials: "/run/secrets/gcs-service-account.json"
 ```
 
-Variable de entorno requerida:
-- `GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json`
+`credentials` se entrega como ruta de clave. El cliente de Google también puede resolver credenciales estándar de aplicación desde el entorno.
+
+## GitHub
+
+```yaml
+testform:
+  backend:
+    github:
+      repository: "mi-organizacion/testform-state"
+      branch: "main"
+      path: "proyecto.state"
+      token_env: "GITHUB_TOKEN"
+```
+
+`repository` admite `owner/repo`, o se pueden proporcionar `owner` y `repository` por separado. Si el proveedor también usa GitHub, el backend puede heredar owner, repositorio y variable de token.
+
+## HTTP o REST
+
+```yaml
+testform:
+  backend:
+    http:
+      address: "https://state.example.invalid/projects/acme"
+      lock_address: "https://state.example.invalid/projects/acme/lock"
+      unlock_address: "https://state.example.invalid/projects/acme/lock"
+      update_method: "PUT"
+```
+
+`http` y `rest` crean el mismo `HTTPBackend`. El servidor externo define lectura/escritura y endpoints de bloqueo; Testform no proporciona ese servicio.
+
+## Backend personalizado
+
+```yaml
+testform:
+  backend:
+    custom:
+      source: "./custom-backends/company-state.js"
+      endpoint: "https://state.example.invalid"
+```
+
+`CustomBackend` resuelve un módulo local o paquete e instancia su clase exportada. La clase debe implementar el contrato esperado por `IBackend`.
+
+## Límite de evidencia del demo
+
+`testform-demo/main.yml` configura backend y proveedor GitHub, pero el `testform-demo/testform.state` versionado es un archivo local con `provider: local` y sin recursos. Los archivos de ejecución pueden registrar estados; no prueban una sincronización remota completada. La configuración del demo no basta para afirmar sincronización con GitHub.
+
+## Límites de la fuente
+
+La selección autoritativa está en `src/core/state.ts` (`State`) y las implementaciones en `src/backends/`. Las credenciales, servicios cloud y semántica de endpoints externos quedan fuera de este contrato documental.

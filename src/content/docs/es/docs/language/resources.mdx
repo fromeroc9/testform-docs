@@ -9,7 +9,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 En Testform, los **Recursos** son el bloque de construcción fundamental del testing. Mientras que en Terraform un recurso modela un componente de infraestructura (una instancia EC2, un bucket S3), en Testform un recurso modela una **especificación BDD de prueba o una ejecución** con ciclo de vida gestionado.
 
 :::note
-**BDD as Code:** En Testform las pruebas viven en archivos Gherkin (`.feature`), no en bloques YAML. El motor interno de `resource.ts` traduce automáticamente los escenarios a los objetos de las APIs remotas de los proveedores.
+**BDD as Code:** En Testform las pruebas viven en archivos Gherkin (`.feature`), no en bloques YAML. Las plantillas de recurso adaptan los escenarios al provider activo; local, GitHub y GitLab son integrados, y otros destinos requieren una implementación personalizada.
 :::
 
 ---
@@ -39,7 +39,7 @@ Testform define internamente plantillas declarativas para los recursos de gesti�
 | Recurso | Propósito | Formato / Ubicación |
 |---|---|---|
 | **`testcase`** | Especificación unitaria de prueba individual | `Scenario:` en archivos `*.case.feature` |
-| **`testrun`** | Ejecución inmutable de pruebas contra un build | `*.run.feature` |
+| **`testrun`** | Ejecución registrada de pruebas contra un build | `*.run.feature` |
 | **`testplan`** | Plan de orquestación y alcance de pruebas | `*.plan.feature` |
 | **`bug`** | Reporte estructurado y trazabilidad de defectos | `*.bug.feature` |
 | **Custom Resources** | Recursos personalizados para Jira, TestRail, etc. | Definidos mediante `registerResource()` |
@@ -164,7 +164,7 @@ Ejemplos:
 
 Estas direcciones son utilizadas por:
 - El motor de dependencias `@depends_on("features/auth/login.case.feature.@tc-001")`
-- El ledger inmutable de estado `testform.state`
+- El ledger de estado `testform.state`
 - Comandos CLI como `testform state show <address>` y `testform taint <address>`
 
 ---

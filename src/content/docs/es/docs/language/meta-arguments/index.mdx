@@ -12,11 +12,11 @@ Al igual que en Terraform los meta-argumentos cambian cómo se instancian o dest
 
 Testform soporta actualmente dos meta-argumentos fundamentales:
 
-### 1. [`depends_on`](./meta-arguments/depends-on)
+### 1. [`depends_on`](./depends-on)
 Declara dependencias explícitas entre casos de prueba. Construye un **Grafo Acíclico Dirigido (DAG)** topológico que asegura el orden de ejecución y aborta o salta pruebas derivadas si un prerrequisito falla.
 - **Sintaxis:** `@depends_on("ruta/archivo.feature.@tag")`
 
-### 2. [`lifecycle`](./meta-arguments/lifecycle)
+### 2. [`lifecycle`](./lifecycle)
 Controla las políticas de modificación y destrucción de casos de prueba:
 - **`prevent_destroy`:** Protege escenarios críticos para que nunca sean eliminados accidentalmente en `testform destroy` o `testform apply`.
 - **`ignore_changes`:** Suprime falsos positivos y detección de deriva (drift) en atributos dinámicos o pasos inestables.

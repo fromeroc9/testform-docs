@@ -92,7 +92,7 @@ variable:
 :::caution
 **Current Technical Limitations:**
 1. **No direct bracket or dot indexing:** Syntax like `${var.browsers[0]}` or `${var.database.host}` **is not yet supported directly in the parser syntax tree**.
-2. **Access via HCL Functions:** To work with lists or maps in the current version, use the built-in AST functions:
+2. **Access with Testform functions:** To work with lists or maps in the current version, use the built-in AST functions:
    * **`contains(list, val)`**: Checks if an item exists in a list or string.
    * **`element(list, index)`**: Gets the element by zero-based index.
    * **`length(list)`**: Returns collection length.

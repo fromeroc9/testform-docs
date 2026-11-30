@@ -1,22 +1,22 @@
 ---
 title: "Extensión para Visual Studio Code"
-description: "Guía oficial de la extensión Testform para Visual Studio Code: LSP, Explorador Unificado (Estado y Archivos), Test Explorer nativo, Plan Diff visual y reportes con custom fields."
+description: "Capacidades y configuración de la extensión Testform para Visual Studio Code."
 ---
 
-La extensión oficial **Testform DSL para Visual Studio Code** (`fromeroc9.testform-dsl`) convierte el editor en un entorno de desarrollo integrado (IDE) de nivel profesional para la metodología **Test-as-Code**. 
+La extensión **Testform DSL para Visual Studio Code** (`fromeroc9.testform-dsl`) incorpora integración de lenguaje y flujo de trabajo sobre el CLI y el SDK de Testform.
 
-Proporciona soporte completo para el protocolo Language Server (LSP), autocompletado inteligente de expresiones y variables, integración nativa con el Test Explorer de VS Code, un explorador unificado dual (**Estado** y **Archivos**), gestión visual del ledger de estado, ejecución de planes especulativos con vista diff interactiva, reportes nativos con selección granular de custom fields y formateo automático de especificaciones Gherkin.
+Proporciona funciones de Language Server, autocompletado y diagnósticos de DSL/YAML, completado de variables, Test Explorer para archivos de ejecución, explorador dual **Estado/Archivos**, vistas de diferencias de plan y selección de custom fields para reportes.
 
 ---
 
-## Novedades en la Versión 1.2.0
+## Capacidades Verificadas
 
 - 🧩 **Detector Dinámico de Custom Fields (`field-detector`):** Escaneo inteligente en tiempo real que analiza `main.yml`, `resource.yml`, `testform.state` y archivos `.feature` para descubrir y cuantificar los campos personalizados activos en el proyecto.
 - 🗂️ **Explorador Unificado Dual-Mode (State vs. Files):** Alterna fluidamente entre **Modo Estado** (`testform.state`) y **Modo Archivos de Especificaciones** (`*.feature`) desde la barra superior del State Explorer (`testform.specs.openHub` enfoca directamente esta vista), con acción rápida para copiar direcciones canónicas (`testform.state.copyAddress`).
-- 📊 **Gestión Avanzada de Reportes con Checkboxes Nativos:** Selección granular de qué custom fields incluir o excluir en cada reporte directamente desde el árbol lateral, selector interactivo de formato (`xlsx`, `md`, `docx`, `csv`, `json`), y botón de ejecución directa.
+- 📊 **Explorador de Reportes:** Selecciona custom fields detectados y elige un formato; la acción de ejecución invoca el CLI de Testform.
 - 🐛 **Soporte Nativo de Defectos & Bugs (`.bug.feature`):** Identificadores `@bg-X`, categoría dedicada de Bugs en State Explorer, snippets `tf-bug`, trazabilidad con `Rule:` y `@depends_on(@tc-X)` o `@bg-X @tc-X`, y marcas de ciclo de vida (`* set status`, `* set attach`, `* set trace`).
 - 🧠 **LSP Inteligente y Detección de Scope de Documento:** Clasificación contextual precisa (`testcase`, `testrun`, `testplan`, `bug`) para sugerencias estrictas en `Rule:` y `Scenario:`, con 7 formatos canónicos de inserción de target (`tag`, `canonical`, `basename`, `namespace`, `tag-bare`, `slug-tag`, `name`).
-- 🚀 **Google Antigravity IDE & Open VSX:** Publicado en Open VSX y soporte de instalación directa para Google Antigravity IDE.
+- 🔌 **Open VSX:** La distribución mediante Open VSX forma parte de las superficies de publicación documentadas para la extensión.
 
 ---
 

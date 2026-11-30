@@ -1,33 +1,59 @@
 ---
-title: "Testform Studio (Web & Desktop IDE)"
-description: "Official guide for Testform Studio: visual Test-as-Code authoring, JUnit/Playwright/Cucumber result import, Word/Excel export, SSE live sync, and CLI parity."
+title: "Testform Studio (Web Application)"
+description: "Next.js interface for local Testform workspaces, CLI delegation, and browser persistence."
 ---
 
-**Testform Studio** is the visual IDE interface (Next.js + Mantine) built to author, organize, validate, and synchronize **Test-as-Code** projects directly against local `.feature` files and your `testform.state` ledger with zero external database (**Zero-DB**).
+Testform Studio is a Next.js web application for inspecting and editing Testform workspaces. Its server-side operations delegate CLI work to an installed Testform executable, while the application uses the local filesystem and browser storage for project/session data. No native desktop packaging is verified.
 
----
+## Prerequisites
 
-## Core Capabilities
+- A compatible Testform CLI installed and available to the Studio server process.
+- Access to the local project directory selected in Studio.
+- Environment credentials required by the configured provider or remote backend.
 
-- **Full Specification Authoring:** Visual and raw Gherkin editors for `.case.feature` (`@testcase`), `.run.feature` (`@testrun`), `.plan.feature` (`@testplan`), and `.bug.feature` (`@bug`), featuring Split View and per-tab error boundaries (`TabErrorBoundary`).
-- **Execution Results Import (`ImportResultsModal`):** Converts **JUnit XML**, **Playwright JSON**, or **Cucumber JSON** reports into `.run.feature` files (with optional automatic `.bug.feature` creation for failures) directly from the **Test Runs** explorer (`POST /api/projects/[id]/import`).
-- **Reports & Office Export:** Interactive visualizations for the **11 official reports** (including 2D pivot matrices) with one-click downloads in **CSV**, **JSON**, **Markdown (`.md`)**, **Excel (`.xlsx`)**, and **Word (`.docx`)** via `/api/projects/[id]/reports`.
-- **State & Drift Management:** Inspects local/remote state (`testform state pull`), computes speculative drift (`testform plan`), applies reconciled changes (`POST /api/projects/[id]/apply`), inspects `diff`, and releases stuck locks (`force-unlock`).
-- **Live Filesystem Sync (SSE):** Automatically subscribes to `/api/projects/[id]/events` to refresh the workspace whenever Testform CLI, MCP server, or VS Code modify files on disk.
+Studio is an interface to those dependencies; it does not replace the CLI's configuration, authentication, state, provider, or backend implementations.
 
----
+## Verified architecture
 
-## Studio CLI-Parity API Endpoints
+| Area | Implementation boundary |
+| :--- | :--- |
+| Application | Next.js 16, React, and Mantine web UI. |
+| Project data | Local filesystem access in Studio's server routes and state engine. |
+| User/session settings | Browser `localStorage` and browser-side project/session state. |
+| Testform operations | External CLI calls through Node `child_process.execFile`. |
+| Filesystem updates | Local watchers and server-sent events can refresh the UI. |
 
-| API Route | Method | CLI Equivalent | Purpose |
-| :--- | :---: | :--- | :--- |
-| `/api/projects/[id]/validate` | `POST` | `testform validate --json` | Static validation of syntax, schema, and governance policies. |
-| `/api/projects/[id]/plan` | `POST` | `testform plan --json` | Local or remote speculative drift analysis without mutating state. |
-| `/api/projects/[id]/apply` | `POST` | `testform apply --auto-approve [--parallelism]` | Declarative reconciliation against state and providers. |
-| `/api/projects/[id]/diff` | `POST` | `testform diff` | Human-readable diff between disk specs and `testform.state`. |
-| `/api/projects/[id]/destroy` | `POST` | `testform destroy --auto-approve [--parallelism]` | Controlled teardown of remote-managed resources. |
-| `/api/projects/[id]/import` | `POST` | `testform import --results` | Ingest JUnit XML / Playwright / Cucumber reports or bind remote issues. |
-| `/api/projects/[id]/force-unlock` | `POST` | `testform force-unlock --force` | Force-release stuck state locks by `lockId`. |
-| `/api/projects/[id]/ephemeral` | `GET`/`POST` | `testform ephemeral` | Manage temporary CI/CD sandboxes (`list`, `up`, `down`). |
-| `/api/projects/[id]/reports` | `GET` | `testform report --format=...` | Export reports as JSON, CSV, MD, **XLSX**, or **DOCX**. |
-| `/api/projects/[id]/events` | `GET` | *(FS Watcher SSE)* | Real-time SSE stream (`workspace-changed`) for live UI refresh. |
+`testform-studio/package.json` identifies a Next.js web application. The source under `src/lib/state/` invokes the installed `testform` command; browser persistence is used in `StudioApp`, session hooks, and supporting UI modules.
+
+## CLI delegation reference
+
+Studio route names correspond to operations in the CLI:
+
+| Studio API route | Testform operation |
+| :--- | :--- |
+| `/api/projects/[id]/validate` | `testform validate --json` |
+| `/api/projects/[id]/plan` | `testform plan --json --input=false` |
+| `/api/projects/[id]/apply` | `testform apply` with Studio-supplied options |
+| `/api/projects/[id]/diff` | `testform diff` |
+| `/api/projects/[id]/destroy` | `testform destroy` with approval options |
+| `/api/projects/[id]/import` | `testform import` |
+| `/api/projects/[id]/force-unlock` | `testform force-unlock` |
+| `/api/projects/[id]/ephemeral` | `testform ephemeral` |
+| `/api/projects/[id]/reports` | `testform report` |
+| `/api/projects/[id]/events` | Local workspace event stream, not a CLI command |
+
+Exact flags and behavior are determined by the installed CLI version and the route implementation.
+
+:::caution[Web app, not desktop runtime]
+The repository verifies web application packaging (`next dev`, `next build`, `next start`). Electron, Tauri, installer, or other native desktop packaging is not established by the checked source.
+:::
+
+## Persistence and state
+
+Studio can read and modify local workspace files, and browser storage retains UI choices and client-side session information. That is different from `testform.state`, which is managed through Testform's backend selection, and from provider data, which is managed through the configured provider.
+
+Browser persistence does not prove that a remote provider or backend synchronized successfully.
+
+## Source boundaries
+
+Implementation references are `testform-studio/package.json`, `src/lib/state/cli.ts`, `src/lib/state/engine.ts`, `src/hooks/useWorkspaceSessionSync.ts`, and UI modules that call `localStorage`. Studio's server and browser layers provide the interface; provider/backend capabilities remain owned by the Testform installation.

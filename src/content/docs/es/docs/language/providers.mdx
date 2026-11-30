@@ -3,13 +3,13 @@ title: "Configure Providers"
 description: "Guía completa para declarar, descargar y crear proveedores dinámicos en Testform con paridad arquitectónica con Terraform."
 ---
 
-Los **Providers** en Testform son plugins modulares desacoplados que conectan la especificación declarativa de pruebas BDD con las **plataformas de gestión de calidad y estado** (GitHub Issues / Projects, GitLab, Jira o Ledger Local).
+Los **Providers** conectan las especificaciones BDD declarativas con recursos locales o remotos gestionados. Los providers integrados son `local`, `github` y `gitlab`; cualquier otro nombre requiere una implementación o fuente de provider personalizada.
 
 Al igual que en Terraform un provider gestiona la comunicación con la API de un proveedor de nube (AWS, Azure, GCP), en Testform un provider gestiona la comunicación con el issue tracker o el almacenamiento de estado para **crear, actualizar, cerrar y versionar casos de prueba y ejecuciones como código en Git**.
 
 :::caution
 **Diferencia Clave: Providers vs Test Runners**  
-- **Provider (`provider`):** Plataforma de gestión y trazabilidad donde residen los casos de prueba y el ledger de estado (`local`, `github`, `gitlab`, `jira`).  
+- **Provider (`provider`):** Adaptador que gestiona recursos (`local`, `github` o `gitlab` integrados; se pueden cargar nombres personalizados).
 - **Test Runner:** Motor de automatización que ejecuta el código en navegadores, APIs o sockets (`Playwright`, `Cypress`, `Supertest`, `K6`).
 :::
 
@@ -407,8 +407,8 @@ Y ya puedes referenciarlo en cualquier `main.yml` de tu empresa.
 ## 6. Especificación Completa de la API (`IProvider` Contract Reference)
 
 Testform soporta **dos modelos de implementación** para un provider:
-1. **Modo Issue-Based (Recomendado para QA):** Para plataformas basadas en tickets/incidencias (GitLab, Jira, GitHub, Azure DevOps).
-2. **Modo Agnóstico CRUD (`apis`):** Para conectar con cualquier API REST arbitraria, base de datos interna o herramientas que no usen el concepto de "Issue" (e.g. TestRail, microservicios corporativos).
+1. **Handlers basados en incidencias:** Útiles para providers personalizados que modelan recursos como tickets/incidencias.
+2. **Handlers CRUD agnósticos (`resources` / `apis`):** Útiles para APIs internas, bases de datos o sistemas que no usan semántica de incidencias.
 
 ---
 
@@ -698,7 +698,7 @@ Initializing provider plugins...
 - Installing gitlab from git::https://gitlab.miempresa.com/...//gitlab.ts?ref=v1.2.0...
 - Installed gitlab v1.2.0 (entrypoint: gitlab.ts)
 
-Testform has created/updated the lock file .testform.lock.hcl to record the provider selections.
+Testform actualizó `.testform.lock` y `.testform/cache/lock.json` para registrar la selección de providers.
 Include this file in your version control repository.
 ```
 
@@ -717,7 +717,7 @@ Providers required by configuration:
 └── provider[jira] 1.0.0 (git::https://github.com/miempresa/testform-provider-jira.git)
 ```
 
-### El Archivo de Bloqueo (`.testform.lock.hcl`)
+### Lockfiles (`.testform.lock` y `.testform/cache/lock.json`)
 Garantiza que todos los miembros del equipo y los ejecutores de CI/CD descarguen exactamente los mismos binarios verificando su hash SHA-256:
 
 ```hcl

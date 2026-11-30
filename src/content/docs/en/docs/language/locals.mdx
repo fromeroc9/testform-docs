@@ -11,7 +11,7 @@ Just like the `locals` block in Terraform, local values in Testform are declared
 
 ## 1. Local Declarations & AST Expressions
 
-Testform includes a built-in **sandboxed AST expression engine** supporting standard HCL transformation functions:
+Testform includes a built-in **sandboxed AST expression engine** with Testform expression functions. They are inspired by Terraform conventions but are not HCL configuration parsing:
 
 ```yaml
 # locals.yml

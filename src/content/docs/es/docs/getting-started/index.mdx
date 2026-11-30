@@ -1,166 +1,148 @@
 ---
 title: "Instalación y Quickstart"
+description: "Instala el CLI, crea un workspace local y ejecuta el flujo verificado de Testform."
 ---
 
-Aprende a instalar Testform globalmente, inicializar tu espacio de trabajo y comprender el ciclo de vida del estado según el tipo de backend configurado.
+Este quickstart usa el provider local y el backend local integrados. No requiere cuentas de servicios remotos.
 
-## Requisitos Previos
+## Requisitos previos
 
-### 1. Entorno de Ejecución Base
-Antes de comenzar, asegúrate de contar con el entorno local:
-- **Node.js:** versión 18.0.0 o superior instalada (`node -v`).
-- **Git:** repositorio Git inicializado en tu espacio de trabajo (`git status`).
-- **NPM:** gestor de paquetes para instalar el binario global de Testform (`npm -v`).
+- Node.js y npm.
+- Un directorio local para el workspace.
+- Git cuando el workspace deba participar en control de versiones o Pull Requests.
 
-### 2. Modos de Operación y Proveedores
+El manifiesto del paquete no declara una versión exacta en `engines`. Usa una versión soportada y actual de Node.js y verifica tu entorno con `node -v` y `npm -v`.
 
-Testform se adapta a dos modalidades operativas según la infraestructura de tu equipo:
+## 1. Instalar o ejecutar el CLI
 
-#### Modo Local / Offline (`provider: local`)
-Si utilizas el proveedor local (`provider: local` y `backend: local`), **no requieres ninguna cuenta externa, token ni conexión a internet**. Testform opera de forma 100% autónoma y offline, guardando el ledger de pruebas en tu archivo local `testform.state` o en tu repositorio Git.
-
-#### Modo GitHub Provider (`provider: github`)
-Al conectar Testform con GitHub para sincronizar casos de prueba, ejecuciones y suites en GitHub Issues y tableros de proyectos, tu organización y repositorio deben cumplir con los siguientes requisitos:
-
-1. **GitHub Project (Projects V2):**
-   - Un proyecto de GitHub activo (a nivel de organización o usuario) vinculado al repositorio de pruebas.
-   - Un campo de selección única (*Single-select field*) denominado estrictamente **`Status`**, configurado con las siguientes opciones exactas:
-     - `Todo`
-     - `Done`
-     - `passed`
-     - `failed`
-     - `blocked`
-     - `skipped`
-     - `unexecuted`
-
-2. **Etiquetas del Repositorio (Labels):**
-   - El repositorio requiere las siguientes 5 etiquetas para clasificar automáticamente las incidencias:
-     - `bug`
-     - `testcase`
-     - `testplan`
-     - `testreport`
-     - `testrun`
-
-3. **Autenticación y Permisos del Token (PAT):**
-   - Un **Personal Access Token (PAT)** con los permisos adecuados:
-     - **Classic PAT:** Scopes `repo` (control total de repositorios) y `project` (lectura y escritura de proyectos).
-     - **Fine-Grained PAT:** Permisos de repositorio (`Issues: Read and write`) y permisos de organización (`Projects: Read and write`).
-   - El token debe exportarse en tu terminal como variable de entorno (por ejemplo, `export GITHUB_TOKEN="ghp_..."`) o configurarse mediante `testform login`.
-   
-   :::note
-   **Nota sobre GitHub Actions:** El token por defecto `GITHUB_TOKEN` que proporciona GitHub Actions carece de permisos para manipular GitHub Projects V2 a nivel de organización. En tus pipelines de CI/CD, configura un GitHub Secret con un PAT dedicado (ej. `secrets.TESTFORM_GITHUB_TOKEN`) para permitir la sincronización automática de tableros y transiciones de estado.
-   :::
-
-4. **Configuración Automatizada con Workflow (Recomendado):**
-   Para automatizar la creación de etiquetas y la vinculación del proyecto en cuestión de segundos, recomendamos utilizar el workflow oficial **Install Testform Labels and Project** (`.github/workflows/install.yml`). Este flujo automatizado:
-   - Crea automáticamente las 5 etiquetas requeridas (`bug`, `testcase`, `testplan`, `testreport`, `testrun`).
-   - Clona el [Proyecto Plantilla de Testform](https://github.com/users/fromeroc9/projects/4) en tu cuenta u organización y lo vincula a tu repositorio.
-   - Configura el campo `Status` con todas las opciones y colores oficiales de QA.
-   - Instala el workflow `close-issue.yml` para gestionar el cierre automático y transiciones de incidencias.
-
-### 3. Drivers Opcionales para Reportes (Word y Excel)
-Para preservar un binario ultra-ligero (~1 MB), los motores generadores de documentos binarios (`docx` y `exceljs`) están desacoplados como dependencias opcionales. Si vas a generar reportes en Word (`.docx`) o Excel (`.xlsx`), instálalos bajo demanda:
-
-```bash
-npm install -g docx exceljs
-# O como dependencia de desarrollo en tu proyecto local:
-npm install --save-dev docx exceljs
-```
-
-## Paso 1: Instalación Global
-
-Testform es una herramienta de línea de comandos (CLI) que se instala **únicamente de forma global** en tu sistema operativo, al igual que herramientas como Terraform o Git:
+Instalación global:
 
 ```bash
 npm install -g @fromeroc9/testform
+testform version
 ```
 
-Verifica la instalacion consultando la version del binario:
+También puedes ejecutar el paquete publicado con `npx`:
 
 ```bash
-testform -version
+npx -y @fromeroc9/testform version
 ```
 
-Salida esperada en terminal:
+El paquete publica el ejecutable `testform`. El registro de comandos en `testform/src/index.ts` es la fuente de verdad de la superficie disponible.
 
-```text
-Testform v1.1.1
-on win32_x64
+## 2. Crear la configuración del workspace
+
+Crea `main.yml`:
+
+```yaml
+version: "1.0"
+
+testform:
+  required_version: ">= 1.0.0"
+  backend: local
+
+provider: local
+
+resource:
+  testcase:
+    match: "*.case.feature"
+    scaffold:
+      directory: "testcase"
+      filename: "{slug}_{YYYYMMDD}.case.feature"
+    fields: []
 ```
 
-> Testform consulta automaticamente el registro de NPM para comprobar si existe una version mas reciente. Si tu CLI esta desactualizada, mostrara un aviso similar al de Terraform:
-> ```text
-> Your version of Testform is out of date! The latest version
-> is 1.18.0. You can update by running:
->   npm install -g @fromeroc9/testform
-> ```
+Testform también admite `resource.yml` para el bloque `resource`. El formato canónico de configuración es YAML; no analiza configuración HCL.
 
-## Paso 2: Inicializar el Proyecto (testform init)
+## 3. Crear una especificación
 
-Ejecuta el comando `testform init` en la raiz de tu repositorio:
+```gherkin
+@testcase
+Feature: Autenticación
+
+  @tc-01
+  Scenario: Credenciales válidas
+    Given un usuario registrado
+    When el usuario inicia sesión
+    Then se muestra el dashboard
+```
+
+Guárdala en `testcase/auth.case.feature`.
+
+## 4. Inicializar
 
 ```bash
 testform init
 ```
 
-Salida real en consola:
+La inicialización lee y valida la configuración y el backend seleccionado. El backend local no requiere credenciales remotas.
 
-```text
-Initializing the backend...
-Initializing Testform configuration...
-- Configuration: main.yml (v1.0)
-- State backend: ready
+:::note[Directorio vacío]
+La implementación actual de `init` puede terminar con el mensaje de directorio vacío antes de crear configuración cuando todavía no hay archivos feature. Para un quickstart determinista, crea primero `main.yml` y al menos un `.feature`.
+:::
 
-Testform has been successfully initialized!
+## 5. Validar, planificar y aplicar
 
-You may now begin working with Testform. Try running "testform plan" to see
-any changes that are required for your test management resources.
-
-If you ever set or change configuration for Testform, rerun this command to
-reinitialize your working directory.
+```bash
+testform validate
+testform plan
+testform apply
 ```
 
-## Paso 3: Estructura Generada y Ciclo de Vida del Estado
+Límites esperados:
 
-Al igual que en Terraform, **`testform init` genera unicamente el archivo de configuracion**. No crea archivos de estado preliminares ni carpetas ocultas.
+1. `validate` comprueba la configuración y las especificaciones descubiertas.
+2. `plan` calcula acciones propuestas desde el workspace y el estado actual.
+3. `apply` ejecuta las acciones aprobadas mediante el provider y guarda el estado mediante el backend.
 
-```text
-mi-proyecto/
-└── main.yml            # Manifiesto principal de configuracion
-```
+Revisa el plan antes de aplicar. Provider y backend son responsabilidades distintas.
 
-### Ciclo de Vida en Backend Local (`backend: local`)
+## Archivos de estado con backend local
 
-Cuando utilizas el backend local por defecto, los archivos de estado se crean dinamicamente segun la fase del flujo de trabajo:
+La base de datos del provider local es independiente del ledger de Testform:
 
-1. **Tras `testform init`:**
-   - Unicamente existe `main.yml`. No se crea `testform.state` ni copias de respaldo.
-2. **Durante `testform plan`:**
-   - Si `testform.state` aun no existe, Testform lee un estado vacio en memoria (0 recursos) y calcula las adiciones planeadas (`+ create`) en modo de solo lectura, sin escribir nada en disco.
-3. **Tras el primer `testform apply`:**
-   - Al aplicar los recursos con exito, se crea por primera vez `testform.state` con `serial: 1` y los metadatos de los casos conciliados. No se crea archivo `.backup` porque no habia un estado previo que respaldar.
-4. **A partir del segundo `testform apply`:**
-   - Antes de modificar el estado, Testform copia el estado previo a `testform.state.backup` (`serial: 1`) y escribe el nuevo estado en `testform.state` (`serial: 2`). Ambos archivos comparten exactamente el mismo formato JSON.
+- `testform.state`: ledger de recursos de Testform.
+- `.testform/data.json`: datos del provider local.
+- `testform.state.backup`: respaldo que copia el backend local antes de reemplazar un estado existente.
 
-```text
-mi-proyecto/
-├── main.yml            # Manifiesto principal de configuracion
-├── testform.state          # Estado activo (creado tras el primer apply)
-└── testform.state.backup   # Respaldo automatico (creado a partir del segundo apply)
-```
+Los archivos exactos dependen de los comandos ejecutados. Si versionas datos locales, incluye los archivos relacionados y revisa el flujo en CI.
 
-### Ciclo de Vida en Backends Remotos (`s3`, `oci`, `azurerm`, `gcs`)
+## Backends remotos
 
-Cuando configuras un backend en la nube en tu `main.yml`:
+Los backends se configuran bajo `testform.backend`. La selección en `testform/src/core/state.ts` reconoce:
 
-```text
-mi-proyecto/
-└── main.yml            # Manifiesto principal de configuracion
-```
+- `local`
+- `s3`
+- `azurerm`
+- `gcs`
+- `github`
+- `http` / `rest`
+- `custom`
+- `oci`, que se enruta mediante `S3Backend` en modo compatible con S3
 
-- **Sin archivos de estado locales:** En ningun momento se generan archivos `testform.state` ni `testform.state.backup` en tu disco local.
-- **Persistencia en la Nube:** Las operaciones de lectura y escritura (`s3.putObject`, `UploadBlob`, etc.) se comunican de forma directa y atomica con el bucket remoto.
-- **Repositorio Git Limpio:** Tu espacio de trabajo queda 100% libre de archivos de estado locales, previniendo conflictos en Pull Requests y filtraciones de credenciales.
-- **Respaldos Nativos:** La recuperacion ante desastres y el historial de cambios se gestionan con el Versionado de Objetos nativo (*Bucket Versioning*) del proveedor cloud.
+Un backend remoto requiere `testform init` antes de las operaciones normales de estado. Sus metadatos de inicialización se guardan en `.testform/cache/backend.json`; el estado principal permanece en el backend configurado.
 
+## Selección de provider
 
+Los providers integrados son:
+
+| Provider | Uso típico |
+| :--- | :--- |
+| `local` | Workspace offline/local y datos en `.testform/data.json`. |
+| `github` | Sincronización de issues/proyectos GitHub con repositorio y token configurados. |
+| `gitlab` | Sincronización de issues GitLab con proyecto y token configurados. |
+
+Los providers personalizados pueden cargarse, pero su nombre no los convierte en providers integrados.
+
+## Evidencia de `testform-demo`
+
+El `main.yml` versionado en el demo sirve como ejemplo real de configuración: selecciona backend y provider GitHub y declara recursos `global`, `testcase`, `testrun`, `testplan` y `bug`.
+
+Su `testform.state` versionado es local, indica `provider: local` y no contiene recursos. Los archivos de ejecución pueden registrar estados, pero el demo versionado no prueba que una sincronización remota se haya completado.
+
+## Siguientes pasos
+
+- [Lenguaje de Configuración](/testform-docs/es/docs/language/)
+- [Referencia del CLI](/testform-docs/es/cli/)
+- [Servidor MCP](/testform-docs/es/docs/integration/mcp/)
+- [Testform Studio](/testform-docs/es/docs/integration/studio/)

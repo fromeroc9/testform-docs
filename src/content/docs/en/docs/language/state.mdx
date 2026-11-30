@@ -89,7 +89,7 @@ Unlike legacy monolithic approaches, the state completely decouples the **logica
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| `address` | `string` | Logical canonical address: `[namespace.]basename.[scope].feature.[@tag]`. If you move a file to another folder, the `address` remains immutable and Testform preserves remote sync without destroying/recreating resources. |
+| `address` | `string` | Logical canonical address: `[namespace.]basename.[scope].feature.[@tag]`. Stable addressing and provider behavior must be reviewed in the plan when files move. |
 | `physicalAddress` | `string` | Physical disk address: `path + tag` for `testcase` and `bug`, or `path` (+ optional `tag`) for `testrun` and `testplan`. |
 | `path` | `string` | Physical file path relative to scaffold or repository (e.g. `tests/features/cart.case.feature`). |
 | `tag` | `string` | *(Optional in runs and plans, required in cases and bugs)* Atomic unique identifier (`@tc-01`, `@tr-01`, `@tp-01`, `@bg-01`). |
@@ -136,7 +136,7 @@ What happens if two files share the exact same basename across different folders
 | :--- | :--- | :--- |
 | **Structure** | A single giant flat string:<br/>`tests/features/folder1/a.case.feature.@tc-01` | Structured and decoupled:<br/>`address`: `[ns.]basename.@tag`<br/>`path`: `folder1/a.case.feature`<br/>`tag`: `@tc-01`<br/>`physicalAddress`: `folder1/a.case.feature.@tc-01` |
 | **Homonymous files** (`folder1/a` vs `folder2/a`) | Did not collide because the string included the full path. | **Does not collide:** If no `@ns`, automatically adopts the physical path (`folder1/a...` vs `folder2/a...`), **equally safe**. |
-| **Moving a file to another folder** | **Catastrophic:** The `identity` string changed, Testform treated it as a new resource, **deleted the remote Issue on GitHub/Jira and created a new one**, losing history. | **Safe:** With `@ns` or a unique name, the `address` remains immutable. Testform only updates `path` in state without touching the remote issue. |
+| **Moving a file to another folder** | A path-derived identity can be treated as a new resource and may require explicit state/provider reconciliation. | Stable namespacing can preserve a logical address across moves; verify the generated plan before applying provider operations. |
 | **Tag in `testrun` and `testplan`** | Forcibly appended to the path (`path.@tr-1`) or left as raw path. | **Optional and clean:** You can use `folder1/a.run.feature.@tr-01` or simply `folder1/a.run.feature`. |
 | **Targeting (`-target`)** | Forced to match substrings or full path strings. | **Polymorphic:** You can target by tag (`@tc-01`), by logical address (`a.case.feature.@tc-01`), or by physical path (`folder1/a.case.feature.@tc-01`). |
 | **In Testruns (`Rule: ...`)** | Referenced by path or feature name. | Accepts **physical path** (`folder1/a.case.feature`), **namespace** (`checkout.a.case.feature`), or **base name** (`a.case.feature`). |

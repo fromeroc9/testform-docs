@@ -1,220 +1,146 @@
 ---
 title: "Providers: IProvider Interface"
-description: "Programmatic API reference for authoring custom provider adapters in Testform."
+description: "Programmatic API reference for Testform's built-in and custom provider adapters."
 ---
 
-Providers in Testform are adapters that translate declarative test synchronization intentions into remote platforms (GitHub, GitLab, Jira, Zephyr, TestRail, REST microservices, or custom APIs like a Pokédex).
+Providers connect Testform's resource lifecycle to an external system. The provider validates and exposes resource handlers; Testform coordinates planning, state, and calls to those handlers.
 
-Any custom provider must satisfy the `IProvider` interface contract.
+## Prerequisites
 
----
+- Use the provider name accepted by `Config.getProviderType()`.
+- A custom provider must be loadable from `provider.<name>.source` or installed through `testform.required_providers` and `testform init`.
+- Provider code supplies its own API client, credentials, and remote-side semantics.
 
-## 1. The `IProvider` Interface Contract
+## Built-in providers
 
-The `IProvider` interface is **100% pure and agnostic**: it does not enforce ticket or issue concepts or hardcoded platform methods. All transport and persistence behavior is delegated to its resource bus (`resources`):
+Testform source registers three built-in providers:
+
+| Provider | Status | Configuration keys verified in source |
+| :--- | :--- | :--- |
+| `local` | Built in | `schema` is optional |
+| `github` | Built in | `owner`, `repository`, `project_id`, `token_env` |
+| `gitlab` | Built in | `host`, `project_id`, `token_env` |
+
+Jira, Zephyr, TestRail, and Azure DevOps are **not built in**. An integration with any of them must be implemented and loaded as a custom provider; “custom provider” does not mean “built-in provider.”
+
+```yaml
+# main.yml: GitHub spelling used by Config.getGitHub()
+provider:
+  github:
+    owner: "my-organization"
+    repository: "my-application"
+    project_id: 12
+    token_env: "GITHUB_TOKEN"
+```
+
+The internal `IGitHubConfig` uses `projectId`, but YAML is mapped from `project_id`. Keep secrets outside YAML and provide them through the configured environment variable or Testform's credential store.
+
+## `IProvider`
 
 ```typescript
 export interface IProvider {
   name?: string;
-
-  /**
-   * Formats the human-readable remote identifier shown in terminal output and state ledger (.testform/state.json).
-   * Examples: '#105' (GitHub), 'GL#105' (GitLab), 'QA-402' (Jira), 'PK#25' (Pokedex), 'local:1'.
-   */
   formatRemoteId(id: number | string): string;
-
-  /**
-   * Map of resources managed by this provider (e.g., { 'register-pokemon', issue, testrun, defect }).
-   * Each handler exposes standard CRUD lifecycle methods (create, read, update, delete), REST aliases, and custom functions.
-   */
   resources: Record<string, IProviderResourceHandler>;
-
-  /**
-   * Optional alias for `resources`.
-   */
   apis?: Record<string, IProviderResourceHandler>;
-
-  /**
-   * Arbitrary custom provider functions, SDK clients, and helper methods (e.g., subirFotoPokemon()).
-   */
   [customProperty: string]: any;
 }
 ```
 
----
+| Member | Required | Purpose |
+| :--- | :---: | :--- |
+| `formatRemoteId` | Yes | Formats a remote identifier for state and terminal output. |
+| `resources` or `apis` | Yes | Maps resource names to lifecycle handlers. |
+| `name` | No | Human-readable provider name. |
+| custom members | No | Provider-specific clients, actions, or helpers. |
 
-## 2. Resource Handler: `IProviderResourceHandler`
-
-To handle any arbitrary domain entity or API (without being forced into issue semantics), the provider defines resource handlers exposing standard CRUD lifecycle methods (matching Terraform parity), REST aliases, and custom RPC methods:
+## `IProviderResourceHandler`
 
 ```typescript
 export interface IProviderResourceHandler<TAttrs = any, TResult = any> {
-  // ─── Standard CRUD Lifecycle Methods (Primary Standard / Terraform Parity) ───
   create?(attributes: TAttrs, context?: any): Promise<TResult>;
   read?(id: string | number, context?: any): Promise<TResult | null>;
   update?(id: string | number, attributes: Partial<TAttrs>, context?: any): Promise<TResult>;
   delete?(id: string | number, context?: any): Promise<void>;
 
-  // ─── Optional REST Aliases ───
   post?(attributes: TAttrs, context?: any): Promise<TResult>;
   get?(id: string | number, context?: any): Promise<TResult | null>;
   patch?(id: string | number, attributes: Partial<TAttrs>, context?: any): Promise<TResult>;
   put?(id: string | number, attributes: TAttrs, context?: any): Promise<TResult>;
 
-  // ─── Arbitrary Custom Actions & RPC Methods ───
   [customAction: string]: ((...args: any[]) => Promise<any>) | undefined;
 }
 ```
 
----
+`validateProvider()` requires `formatRemoteId`, at least one resource handler, and at least one handler with all four lifecycle methods: `create`, `read`, `update`, and `delete`.
 
-## 3. Full Example: Pokédex Provider (`register-pokemon` with Photo)
+## Custom provider example
 
-Below is an agnostic provider that implements the `register-pokemon` resource with standard CRUD methods and a custom `subirFotoPokemon` method:
-
-```typescript
-// ./custom-providers/pokedex-provider.ts
-import { IProvider, IProviderResourceHandler } from '@fromeroc9/testform';
-
-export default class PokedexProvider implements IProvider {
-  public name = 'pokedex';
-
-  // 1. Agnostic resource handler for 'register-pokemon'
-  public resources: Record<string, IProviderResourceHandler> = {
-    'register-pokemon': {
-      create: async (attrs: any, context?: any) => {
-        const res = await fetch('https://pokeapi.co/api/v2/pokemon', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(attrs)
-        });
-        const data = await res.json();
-        return { id: data.id, number: data.id };
-      },
-      read: async (id: number | string) => {
-        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
-        return res.ok ? await res.json() : null;
-      },
-      update: async (id: number | string, attrs: any) => {
-        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(attrs)
-        });
-        return await res.json();
-      },
-      delete: async (id: number | string) => {
-        await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`, { method: 'DELETE' });
-      }
-    }
-  };
-
-  // 2. Custom method called directly from Resource.lifecycle.afterCreate
-  public async subirFotoPokemon(pokemonId: string | number, fotoUrl: string): Promise<void> {
-    console.log(`Uploading photo for Pokémon #${pokemonId} from ${fotoUrl}...`);
-    // S3 upload or asset storage call
-  }
-
-  formatRemoteId(id: number | string): string {
-    return `PK#${id}`;
-  }
-}
-```
-
----
-
-## 4. Multi-Resource Providers
-
-When a provider manages different types of entities (e.g., test cases `issue`, test runs `testrun`, or defects `defect`), each resource is declared as an independent handler inside the `resources` object:
+The following is an explicitly **custom, in-memory** provider. It illustrates the contract; a real adapter would replace the map with calls to its chosen API.
 
 ```typescript
-// ./custom-providers/jira.ts
-import { IProvider, IProviderResourceHandler } from '@fromeroc9/testform';
+import type {
+  IProvider,
+  IProviderResourceHandler
+} from "@fromeroc9/testform";
 
-export default class JiraProvider implements IProvider {
-  public name = 'jira';
+const records = new Map<string, Record<string, unknown>>();
 
-  public resources: Record<string, IProviderResourceHandler> = {
-    // 1. Handler for test cases / issues
+export default class ExampleProvider implements IProvider {
+  name = "example";
+
+  resources: Record<string, IProviderResourceHandler> = {
     issue: {
-      create: async (attrs: any) => {
-        const res = await fetch(`https://company.atlassian.net/rest/api/3/issue`, {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${process.env.JIRA_TOKEN}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ fields: { summary: attrs.title, description: attrs.body } })
-        });
-        const data = await res.json();
-        return { id: data.id, number: parseInt(data.key.split('-')[1], 10), title: attrs.title, state: 'open' };
+      create: async (attributes) => {
+        const id = String(records.size + 1);
+        const record = { id, number: Number(id), ...attributes };
+        records.set(id, record);
+        return record;
       },
-      read: async (id: number | string) => {
-        const res = await fetch(`https://company.atlassian.net/rest/api/3/issue/${id}`);
-        return res.ok ? await res.json() : null;
+      read: async (id) => records.get(String(id)) ?? null,
+      update: async (id, attributes) => {
+        const record = { ...(records.get(String(id)) ?? {}), ...attributes };
+        records.set(String(id), record);
+        return record;
       },
-      update: async (id: number | string, attrs: any) => {
-        const res = await fetch(`https://company.atlassian.net/rest/api/3/issue/${id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(attrs)
-        });
-        return await res.json();
-      },
-      delete: async (id: number | string) => {
-        await fetch(`https://company.atlassian.net/rest/api/3/issue/${id}`, { method: 'DELETE' });
-      }
-    },
-
-    // 2. Handler for test executions (Test Runs)
-    testrun: {
-      create: async (attrs: any) => {
-        // Persistence logic in Jira / Xray / Zephyr
-        return { id: `TR-${Date.now()}`, number: 1 };
-      },
-      read: async (id: number | string) => {
-        return null;
-      },
-      update: async (id: number | string, attrs: any) => {
-        return { id, number: Number(id) };
-      },
-      delete: async (id: number | string) => {
-        // Deletion in Jira / Xray
+      delete: async (id) => {
+        records.delete(String(id));
       }
     }
   };
 
   formatRemoteId(id: number | string): string {
-    return `JIRA-${id}`;
+    return `EX-${id}`;
   }
 }
 ```
 
----
-
-## 5. Declaration in `main.yml`
-
-With strict Terraform parity, providers must be declared in `testform.required_providers`:
+## Loading a custom provider
 
 ```yaml
 testform:
-  required_version: ">= 1.0.0"
   required_providers:
-    pokedex: "./custom-providers/pokedex-provider.ts"
-    jira: "git::https://gitlab.company.com/qa/providers.git//jira.ts?ref=v1.2.0"
+    example: "./custom-providers/example-provider.ts"
 
 provider:
-  pokedex:
-    api_url: "https://pokeapi.co/api/v2"
+  example:
+    api_url: "https://api.example.invalid"
 ```
 
----
+`source` can also be placed directly under the provider block when not using `required_providers`. Remote Git or npm installation, local paths, installed-provider lookup, and custom loading are implemented by `createProvider()` and `loadCustomProvider()`.
 
-## 6. Scaffolding with the CLI (`testform providers scaffold`)
+:::caution[Contract boundary]
+The provider module owns authentication, requests, and remote behavior. Testform core owns configuration selection, resource orchestration, planning, and state. A custom provider is not automatically supported by Studio, MCP, or a backend unless the installed CLI can load it.
+:::
 
-To generate a new provider template preconfigured with CRUD methods:
+## CLI inspection
 
 ```bash
-# 1. Single TypeScript file:
-testform providers scaffold pokedex
-
-# 2. Complete Git/npm project with Vitest and TypeScript:
-testform providers scaffold pokedex --project
+testform providers
+testform providers scaffold example
+testform providers scaffold example --project
 ```
+
+## Source boundaries
+
+Authoritative implementation references are `src/providers/interface.ts`, `src/providers/validation.ts`, `src/providers/loader.ts`, and `src/providers/custom.ts` in the Testform repository. This page documents that contract; it does not guarantee the behavior of a third-party provider.

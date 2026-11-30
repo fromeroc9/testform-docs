@@ -9,7 +9,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 In Testform, **Resources** are the primary building block of your test suites. While in Terraform a resource models a cloud infrastructure component (an EC2 instance, an S3 bucket), in Testform a resource models a **managed BDD test specification or execution**.
 
 :::note
-**BDD as Code:** In Testform, tests live in human-readable Gherkin files (`.feature`), never in YAML blocks. The internal `resource.ts` engine automatically maps BDD scenarios to remote provider APIs (GitHub, Jira, TestRail, etc.).
+**BDD as Code:** In Testform, tests live in human-readable Gherkin files (`.feature`), not in YAML blocks. Resource templates adapt scenarios to the active provider; local, GitHub, and GitLab are built in, while other destinations require a custom resource/provider implementation.
 :::
 
 ---
@@ -39,7 +39,7 @@ Testform includes built-in declarative templates for quality management entities
 | Resource | Purpose | Format / Location |
 |---|---|---|
 | **`testcase`** | Individual test specification | `Scenario:` in `*.case.feature` |
-| **`testrun`** | Immutable test execution tracking | `*.run.feature` |
+| **`testrun`** | Recorded test execution tracking | `*.run.feature` |
 | **`testplan`** | Orchestration and execution schedule | `*.plan.feature` |
 | **`bug`** | Structured defect tracking and traceability | `*.bug.feature` |
 | **Custom Resources** | Custom resources for Jira, TestRail, etc. | Registered via `registerResource()` |

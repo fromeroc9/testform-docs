@@ -15,7 +15,7 @@ Es fundamental no confundir un **Provider de Testform** con un **Test Runner**:
 
 | Concepto | ¿Qué es? | Ejemplos | ¿Qué hace en Testform? |
 |---|---|---|---|
-| **Provider** | Plataforma de Gestión y Ledger de Estado | `local`, `github`, `gitlab`, `jira` | Gestiona el almacenamiento del estado (`testform.state`), el bloqueo concurrente (`.lock`), y sincroniza issues/tickets en la nube. |
+| **Provider** | Adaptador de recursos | `local`, `github`, `gitlab` o una implementación personalizada | Concilia recursos mediante el provider seleccionado. El almacenamiento y el bloqueo del estado pertenecen al backend configurado. |
 | **Test Runner** | Motor de Ejecución de Código de Automatización | `Playwright`, `Cypress`, `Fetch/Supertest`, `K6`, `Artillery` | Abre navegadores, envía peticiones HTTP y mide latencias de sockets en red. |
 
 > [!IMPORTANT]

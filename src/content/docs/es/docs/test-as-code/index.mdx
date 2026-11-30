@@ -17,8 +17,8 @@ Test-as-Code traslada los mismos principios que revolucionaron la infraestructur
 
 1. **Versionado en Git:** Los casos de prueba residen en el mismo repositorio de la aplicacion y cambian en los mismos Pull Requests.
 2. **Modelo Declarativo:** El ingeniero declara el estado deseado en archivos Gherkin; el motor calcula que acciones se requieren para alcanzar ese estado.
-3. **Idempotencia:** Ejecutar `testform apply` una o diez veces produce exactamente el mismo resultado final en los sistemas remotos.
-4. **Ledger Criptografico:** Un archivo de estado inmutable registra hashes SHA-256 de cada recurso para detectar derivas (*drift*) y modificaciones fuera de banda.
+3. **Flujo convergente:** Repetir plan y apply busca converger al mismo estado deseado; el resultado depende también de la semántica del provider y backend.
+4. **Ledger de Estado:** El archivo JSON registra identidad del recurso, metadatos del provider, atributos y hashes usados durante la conciliación.
 
 ## El Modelo de Tres Estados
 
@@ -32,21 +32,21 @@ Test-as-Code traslada los mismos principios que revolucionaron la infraestructur
                                v
 +-------------------------------------------------------------+
 | 2. Estado Conocido (Ledger)                                 |
-|    testform.state (Local / OCI / S3 / Azure / GCS)          |
-|    Registro inmutable de identidades, metadatos y hashes    |
+|    testform.state (local o backend remoto configurado)       |
+|    Identidades, metadatos, serial y hashes                   |
 +------------------------------+------------------------------+
                                |
                                v
 +-------------------------------------------------------------+
 | 3. Estado Real (Proveedores)                                |
-|    GitHub Projects V2 / GitLab / Jira API                   |
-|    Entidades vivas consultadas durante el ciclo de diff    |
+|    Provider integrado local / GitHub / GitLab                |
+|    o provider personalizado cargado explícitamente           |
 +-------------------------------------------------------------+
 ```
 
 ## State Ledger
 
-El ledger de estado es un documento JSON que funciona como la base de datos de verdad de Testform. Contiene:
+El ledger de estado es un documento JSON que registra el estado conocido por Testform. La fuente declarativa sigue siendo el workspace (`main.yml` y archivos Gherkin). Contiene:
 
 ```json
 {
@@ -74,6 +74,6 @@ El ledger de estado es un documento JSON que funciona como la base de datos de v
 ```
 
 - **Serial:** Contador incremental que protege contra escrituras concurrentes o aplicaciones fuera de orden.
-- **Lineage:** UUID inmutable que identifica el ciclo de vida unico del proyecto.
+- **Lineage:** UUID que identifica la continuidad del estado del proyecto.
 - **Hash SHA-256:** Suma de comprobacion del contenido del recurso. Permite a Testform determinar si un recurso fue modificado localmente sin tener que consultar la API remota.
 

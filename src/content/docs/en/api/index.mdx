@@ -71,7 +71,7 @@ The Testform API is organized into the following functional areas:
 Extends the static analyzer to enforce naming conventions, mandatory tags, required Gherkin steps, or enterprise ticket linkages before computing execution plans.
 
 ### 2. [Resources (`registerResource`)](/en/api/resources)
-Registers custom mapping templates translating Gherkin scenarios into external test entities (Jira, Zephyr, Azure DevOps, TestRail, or proprietary QA backends).
+Registers custom mapping templates that can translate Gherkin scenarios into external entities. Jira, Zephyr, Azure DevOps, and TestRail are custom integrations, not built-in providers.
 
 ### 3. [Backends (`IBackend`)](/en/api/backends)
 Implements custom distributed state storage backends (`backend.custom`) to persist `testform.state` and manage distributed concurrency locks on any infrastructure (Vault, Redis, Firestore, etc.).
@@ -80,7 +80,7 @@ Implements custom distributed state storage backends (`backend.custom`) to persi
 Implements lifecycle connectors synchronizing testcases, runs, and plans against external project management APIs.
 
 ### 5. [Expression Evaluator (`evaluateExpression`)](/en/api/expressions)
-Evaluates HCL-style `${...}` expressions, built-in function calls, and conditional logic programmatically in Node.js.
+Evaluates Testform `${...}` expressions, built-in function calls, and conditional logic programmatically in Node.js.
 
 ### 6. [State Management (`State`)](/en/api/state)
 Inspects, loads, locks, and updates `testform.state` files with lineage tracking and serial increments.

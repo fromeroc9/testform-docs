@@ -42,7 +42,7 @@ Feature: Cancel Pending Purchase Orders
 
 ## 2. The `testrun` Resource
 
-The `testrun` resource captures an immutable historical execution of a test set against a specific build or commit.
+The `testrun` resource records a test execution against a specific build or commit. Its Gherkin file and later state updates remain normal workspace files and can be reviewed or changed.
 
 - **Standard Location:** `tests/runs/*.run.feature`
 - **Identity Tag Placement:** Above the `Feature:` with `@tr-*` prefix (e.g. `@tr-regression-build-412`). **1 `.run.feature` file = 1 complete execution run**.
@@ -102,7 +102,7 @@ Testform automatically determines the overall execution outcome (`status`) of ea
 
 ### Compact Ledger Representation (`testform.state`)
 
-To minimize state file footprint and ensure universal compatibility across providers (Local, GitHub, Jira, GitLab), `testrun` resources persist their executions as a clean, lightweight key-value dictionary:
+To keep recorded execution data compact, `testrun` resources persist their executions as a key-value dictionary. Its interpretation remains provider-specific:
 
 ```json
 {
@@ -317,7 +317,7 @@ Rather than fighting or micro-managing remote issue `state` (`open` / `closed`),
 
 ## Custom Resources
 
-Beyond native resources (`testcase`, `testrun`, `testplan`, `bug`), Testform allows defining **custom resource templates** to map Gherkin scenarios to external APIs (Jira, Zephyr, Azure DevOps, or proprietary QA backends).
+Beyond native resources (`testcase`, `testrun`, `testplan`, `bug`), Testform allows defining custom resource templates. A template can target Jira, Zephyr, Azure DevOps, or another API only when a matching custom provider/resource implementation is loaded; those platforms are not built in.
 
 ### Auto-Discovery by Convention
 

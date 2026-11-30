@@ -18,7 +18,7 @@ Workspaces allow you to manage both **persistent environments** (such as `stagin
 ## Workspace Types
 
 1. **🏛️ Persistent (Default):** Long-lived environments (`default`, `staging`, `production`). State is preserved indefinitely until explicitly deleted.
-2. **🧪 Ephemeral (`-ephemeral`):** Disposable sandboxes with a bounded lifecycle. Enables isolated test execution without polluting the `default` environment or leaving orphaned issues in Jira/GitHub, featuring TTL (Time-To-Live) support and promotion into `default`.
+2. **🧪 Ephemeral (`-ephemeral`):** Disposable workspace state with a bounded lifecycle. It supports TTL and promotion into `default`; remote cleanup depends on the operations implemented by the active provider.
 
 ---
 
@@ -119,7 +119,7 @@ This command validates resource integrity, updates the primary `testform.state`,
 ---
 
 ### 6. `testform workspace delete <name>`
-Deletes a workspace. If the workspace was created with `-ephemeral`, it automatically triggers a **clean teardown** (`destroy`) on remote providers (Jira/GitHub) before deleting local state:
+Deletes a workspace. If the workspace was created with `-ephemeral`, the command can run the ephemeral teardown workflow before deleting workspace state. Destruction affects only operations supported by the active provider:
 
 ```bash
 $ testform workspace delete pr-412-sandbox

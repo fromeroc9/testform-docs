@@ -92,8 +92,7 @@ nav.sidebar {
 /* Content Links */
 .sl-markdown-content a:not(.not-content) {
   color: var(--sl-color-accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
   transition: opacity 0.15s ease;
 }
 

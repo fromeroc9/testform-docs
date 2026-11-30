@@ -7,7 +7,7 @@ Continuously monitor whether test cases in external QA systems have been altered
 
 ## What is Drift?
 
-Drift occurs when a team member modifies a test title, description, or priority directly within the Jira or GitHub web UI, bypassing Git peer review and Pull Request workflows.
+Drift occurs when a team member changes managed data outside the declared Testform workflow, for example by editing a GitHub or GitLab resource directly and bypassing the repository review process. The available remote checks depend on the configured provider.
 
 ## Automated Scheduled Scans in CI/CD
 
@@ -18,7 +18,7 @@ testform plan -detailed-exitcode -refresh=true
 ```
 
 - If exit code is `0`: No drift detected; Git and remote systems are completely aligned.
-- If exit code is `2`: Drift detected. The pipeline can alert the QA team via Slack or open a security triage issue.
+- If exit code is `2`: The plan command detected changes. Confirm the provider/backend output before classifying the result as remote drift.
 
 ## Enforcing Authoritative State
 
@@ -28,5 +28,5 @@ To eliminate out-of-band changes and reinstate Git specifications:
 testform apply -auto-approve
 ```
 
-Testform overwrites the unauthorized remote mutations with the version declared in Git, preserving your repository as the **single source of truth**.
+For supported provider operations, Testform can apply the desired state declared in the workspace. Review the generated plan before applying; custom providers control their own remote behavior.
 

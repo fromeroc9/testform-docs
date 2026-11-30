@@ -48,7 +48,6 @@ export default defineConfig({
           label: 'DOCS',
           items: [
             { slug: 'docs' },
-            { slug: 'docs/playground', label: 'Web Playground' },
             {
               label: 'Primeros Pasos',
               translations: { en: 'Getting Started' },

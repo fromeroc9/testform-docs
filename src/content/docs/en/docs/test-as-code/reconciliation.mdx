@@ -12,7 +12,7 @@ When executing `testform plan` or `testform apply`, the engine executes the foll
 1. **State Lock Acquisition:** Acquires a distributed mutex on the configured backend to prevent concurrent mutations.
 2. **Discovery & Parsing:** Parses all `.feature` files across paths declared in `scopes`.
 3. **Ledger Deserialization:** Downloads and verifies the `testform.state` ledger.
-4. **Remote Refresh (Optional):** Unless `-refresh=false` is passed, polls remote provider APIs (GitHub, GitLab, Jira) to detect out-of-band drifts.
+4. **Remote Refresh (Optional):** Unless `-refresh=false` is passed, asks the active provider for remote state when that provider supports refresh. Built-in providers are local, GitHub, and GitLab.
 5. **Diff Computation:** Compares SHA-256 hashes and declared attributes against state snapshots.
 6. **DAG Construction:** Constructs a Directed Acyclic Graph based on declared dependencies (`depends_on`, `suite`).
 7. **Execution & Commit:** Executes operations in topological order and atomically writes the updated state ledger with an incremented serial number.
@@ -42,8 +42,8 @@ Testform organizes operations into a Directed Acyclic Graph:
 
 ## Conflict Resolution and Drift Handling
 
-If a team member alters a test case directly in Jira or GitHub Projects without updating Git:
+If a team member alters a managed resource directly in a supported GitHub or GitLab workflow without updating the workspace:
 
 - **Detection Mode (`plan`):** Testform flags that the remote hash diverged from the state ledger and reports the out-of-band mutation.
-- **Restoration Mode (`apply`):** Testform overwrites the remote mutation with the authoritative version declared in Git, eliminating drift and enforcing Git as the single source of truth.
+- **Restoration Mode (`apply`):** For supported provider operations, Testform reconciles the planned changes with the remote provider. Custom providers define their own refresh and mutation semantics.
 

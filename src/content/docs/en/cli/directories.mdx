@@ -16,7 +16,7 @@ Just as HashiCorp Terraform relies on `.terraform` and `~/.terraform.d`, **Testf
 my-project/
 ├── main.yml
 ├── testform.state
-├── .testform.lock.hcl         # Cryptographic provider lockfile (h1: hashes and pinned versions)
+├── .testform.lock             # Root provider lockfile
 └── .testform/
     ├── data.json              # Local mock database for provider: local
     ├── environment            # Name of the currently selected workspace
@@ -44,7 +44,7 @@ my-project/
 
 ## Components and Files in Project Root
 
-### `.testform.lock.hcl`
+### `.testform.lock` and `.testform/cache/lock.json`
 - **When it is generated:** During `testform init` when resolving `testform.required_providers`.
 - **Purpose:** Records the exact versions and cryptographic SHA-256 hashes (`h1:<base64>`) for each downloaded provider plugin. Ensures deterministic and identical executions across all team workstations and CI/CD pipelines.
 

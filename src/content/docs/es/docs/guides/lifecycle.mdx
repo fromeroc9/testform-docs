@@ -7,7 +7,7 @@ Al igual que en **Terraform**, el bloque de meta-argumentos `lifecycle` en Testf
 
 Testform implementa dos controles esenciales de `lifecycle`:
 1. **`prevent_destroy`**: Bloquea de forma estricta cualquier intento de destruir o cerrar recursos críticos durante un `testform destroy` o `testform plan -destroy`.
-2. **`ignore_changes`**: Evita que modificaciones externas realizadas en el tablero (GitHub, GitLab, Jira) o campos específicos causen deriva (*drift*) no deseada o actualizaciones innecesarias.
+2. **`ignore_changes`**: Indica atributos cuyas modificaciones externas no deben participar en la conciliación según la configuración y el comportamiento del provider activo.
 
 ---
 

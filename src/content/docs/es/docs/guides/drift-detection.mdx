@@ -7,7 +7,7 @@ Supervisa de forma continua si los casos de prueba en tus herramientas externas 
 
 ## Que es la Deriva (Drift)?
 
-La deriva ocurre cuando un usuario modifica el titulo, la descripcion o el estado de un caso de prueba directamente en la interfaz grafica de Jira o GitHub Projects V2, omitiendo el proceso de revision en Git.
+La deriva ocurre cuando alguien cambia datos gestionados fuera del flujo declarado por Testform, por ejemplo al editar directamente un recurso de GitHub o GitLab y omitir la revisión del repositorio. Las comprobaciones remotas disponibles dependen del provider configurado.
 
 ## Deteccion Automatizada en CI/CD
 
@@ -18,7 +18,7 @@ testform plan -detailed-exitcode -refresh=true
 ```
 
 - Si el codigo de salida es `0`: No existe deriva; Git y los sistemas remotos estan perfectamente alineados.
-- Si el codigo de salida es `2`: Se detecto deriva. El pipeline puede emitir una notificacion a Slack o generar un issue de alerta.
+- Si el codigo de salida es `2`: El plan detectó cambios. Revisa la salida del provider/backend antes de clasificar el resultado como deriva remota.
 
 ## Restauracion del Estado Autoritativo
 
@@ -28,5 +28,5 @@ Para eliminar cualquier modificacion manual externa y forzar que la definicion d
 testform apply -auto-approve
 ```
 
-Testform sobrescribira la desviacion en la API remota, garantizando que el repositorio Git permanezca como la **unica fuente de verdad**.
+En operaciones compatibles, Testform puede aplicar al provider el estado deseado declarado en el workspace. Revisa el plan antes de aplicar; cada provider personalizado controla su propio comportamiento remoto.
 

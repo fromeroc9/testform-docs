@@ -1,22 +1,22 @@
 ---
 title: "Visual Studio Code Extension"
-description: "Official guide for the Testform Visual Studio Code extension: LSP intelligence, Dual-Mode State & Files Explorer, native Test Explorer, Visual Plan Diff, and custom fields reporting."
+description: "Capabilities and setup for the Testform VS Code extension."
 ---
 
-The official **Testform DSL for Visual Studio Code** extension (`fromeroc9.testform-dsl`) transforms your editor into a high-performance Integrated Development Environment (IDE) tailored for **Test-as-Code** workflows.
+The **Testform DSL for Visual Studio Code** extension (`fromeroc9.testform-dsl`) adds language and workflow integration around the Testform CLI and SDK.
 
-It provides complete Language Server Protocol (LSP) intelligence, multi-layer variable autocompletion, native integration with the VS Code Test Explorer, a unified dual-mode explorer (**State** & **Files**), visual state management, interactive plan diff previews, granular custom field reporting, and bilingual Gherkin formatting.
+It provides language-server features, DSL/YAML completions and diagnostics, variable completion, a VS Code Test Explorer for testrun files, a dual-mode **State/Files** explorer, plan-diff views, and report selection for detected custom fields.
 
 ---
 
-## What's New in Version 1.2.0
+## Verified Capabilities
 
 - 🧩 **Dynamic Custom Field Detector (`field-detector`):** Real-time workspace scanner that analyzes `main.yml`, `resource.yml`, `testform.state`, and `.feature` files to automatically discover, catalog, and count active project custom fields.
 - 🗂️ **Unified Dual-Mode Explorer (State vs. Files):** Seamlessly switch between **State Mode** (`testform.state`) and **Files Mode** (`*.feature`) directly from the top navigation bar of the Explorer view (`testform.specs.openHub` focuses this view directly), with instant "Copy Canonical Address" (`testform.state.copyAddress`).
-- 📊 **Advanced Reports Explorer with Native Checkboxes:** Granularly select which custom fields to include or omit per report with native VS Code checkboxes, inline output format picker (`xlsx`, `md`, `docx`, `csv`, `json`), and one-click execution.
+- 📊 **Reports Explorer:** Select detected custom fields and choose an output format; the run action invokes the Testform CLI.
 - 🐛 **Native Bug & Defect Tracking (`.bug.feature`):** First-class support for `@bg-X` resources, `@bg-X` identity tags, `tf-bug` template snippet, and dedicated `Bugs & Defects` category in State Explorer.
 - 🧠 **Context-Aware LSP Scope Detection:** Accurate scope classification (`testcase`, `testrun`, `testplan`, `bug`) enabling strict contextual suggestions for `Rule:` and `Scenario:` targets across 7 canonical insertion formats (`tag`, `canonical`, `basename`, `namespace`, `tag-bare`, `slug-tag`, `name`).
-- 🚀 **Google Antigravity IDE & Open VSX Support:** Available on Open VSX Registry and pre-configured for direct 1-click installation/updating in Google Antigravity IDE.
+- 🔌 **Open VSX:** Distribution through the Open VSX registry is part of the extension's documented release surfaces.
 
 ---
 

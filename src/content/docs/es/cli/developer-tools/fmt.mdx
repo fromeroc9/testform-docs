@@ -26,17 +26,17 @@ tests/checkout/cart.case.feature
 2 files reformatted.
 ```
 
-## Modo Linter para CI/CD (`-check`)
+## Modo Linter para CI/CD (`--check`)
 
 En los flujos automatizados de revisión de Pull Requests, ejecuta:
 ```bash
-testform fmt -check
+testform fmt --check
 ```
 Si algún desarrollador introdujo archivos Gherkin sin formatear, el comando finaliza con código de error `3` e imprime las rutas de los archivos afectados.
 
 ## Códigos de Salida
 
-- `0`: Todos los archivos formateados correctamente (o ya formateados al usar `-check`).
+- `0`: Todos los archivos formateados correctamente (o ya formateados al usar `--check`).
 - `1`: Error al procesar los archivos.
-- `3`: Se requieren cambios de formato (únicamente al ejecutar con `-check`).
+- `3`: Se requieren cambios de formato (únicamente al ejecutar con `--check`).
 

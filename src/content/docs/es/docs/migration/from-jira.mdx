@@ -1,19 +1,19 @@
 ---
-title: "Migración desde Jira / Zephyr / QMetry"
+title: "Migración desde Herramientas QA Externas"
 ---
 
 
-Aprende a importar incidencias y casos de prueba ya existentes en Jira o GitHub Projects hacia el ledger de Testform sin recrear identificadores.
+Testform no incluye providers integrados para Jira, Zephyr o QMetry. Esta guía explica cómo migrar a YAML/Gherkin y, cuando corresponda, asociar recursos mediante un provider soportado o personalizado activo.
 
 ## El Comando `testform import`
 
-El comando `import` vincula un caso de prueba declarado en un archivo `.feature` local con una entidad existente en el proveedor externo:
+El comando `import` puede vincular un recurso local declarado en `.feature` con una incidencia remota mediante el **provider activo**:
 
 ```bash
 testform import <direccion_recurso> <id_remoto>
 ```
 
-## Paso a Paso: Importar un Caso desde GitHub Issues
+## Paso a Paso: Vincular una Incidencia de GitHub
 
 1. **Declarar el Caso Local:** Crea el archivo `tests/features/login.case.feature` con el tag `@tc-login-001`.
 2. **Ejecutar el Import:**
@@ -31,9 +31,11 @@ testform import <direccion_recurso> <id_remoto>
    ```bash
    npx testform plan
    ```
-   Salida esperada:
+   El resultado exacto depende de los datos del provider y del estado del workspace. Un plan limpio no debe proponer cambios no deseados:
    ```text
    Plan: 0 para agregar, 0 para cambiar, 0 para destruir.
-   Tu infraestructura de pruebas esta completamente sincronizada con el estado remoto.
+   Tu estado planificado coincide con los datos visibles para este workspace.
    ```
+
+Para Jira, Zephyr, QMetry u otra plataforma sin provider integrado, exporta primero los datos, conviértelos a Gherkin/YAML de Testform e implementa un `IProvider` personalizado si necesitas sincronización remota. `testform import` no instala ni simula esa integración.
 

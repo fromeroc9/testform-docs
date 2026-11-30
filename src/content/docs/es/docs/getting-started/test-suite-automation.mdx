@@ -1,143 +1,89 @@
-﻿---
-title: "Gestión de Suites de Pruebas"
+---
+title: "Gestión de Suites de Prueba"
+description: "Crea testruns y testplans, registra resultados del runner y concilia con Testform."
 ---
 
-> [!NOTE]
-> El comando legado `testform suite` ha sido reemplazado por [**`testform spec`**](/testform-docs/es/cli/developer-tools/spec). Los ejemplos a continuación muestran la sintaxis actual con `testform spec` (`testrun`, `testplan`, `bug`).
+`testform spec` gestiona especificaciones Gherkin del ciclo de prueba. La ejecución de pruebas de navegador, API o unidad sigue siendo responsabilidad de un runner externo.
 
-El comando `testform spec` es el conjunto de herramientas de Testform para la creación, estructuración, filtrado y marcado declarativo de archivos de ejecución (`.run.feature`), planes de prueba (`.plan.feature`) y defectos (`.bug.feature`).
+## Responsabilidades
 
-## Filosofía: Separación entre Estado y Ejecución
+| Componente | Responsabilidad verificada |
+| :--- | :--- |
+| Testform | Descubrir, crear, validar, consultar, registrar, planificar y conciliar recursos `.feature`. |
+| Test runner | Ejecutar automatización y producir resultados. |
+| Provider | Gestionar recursos mediante `local`, `github`, `gitlab` o un provider personalizado cargado. |
+| Backend | Almacenar y bloquear `testform.state`. |
 
-Testform **no es un ejecutor de pruebas ni compite con runners** como Playwright, Cypress o Vitest:
+:::note[Migración de comando]
+`testform suite` pertenece a documentación/comandos legados. Usa `testform spec <recurso> <acción>`.
+:::
 
-- **Los Runners (Playwright, Cypress, Vitest):** Se encargan de levantar navegadores, simular acciones de usuario y verificar aserciones en código.
-- **Testform:** Gestiona la infraestructura de pruebas como código (Test-as-Code), el catálogo de cobertura, el ledger de estado autorizado (`testform.state`) y la conciliación remota en Jira o GitHub Projects.
-
-```text
- ┌────────────────────────────────────────────────────────┐
- │  1. GENERACIÓN DECLARATIVA DE LA SUITE                 │
- │     testform suite -tags="[@smoke]"                    │
- └──────────────────────────┬─────────────────────────────┘
-                            │ (Crea runs/20261024_smoke.run.feature con status=pending)
-                            ▼
- ┌────────────────────────────────────────────────────────┐
- │  2. EJECUCIÓN EXTERNA (Runner de Pruebas)              │
- │     npx playwright test tests/e2e/                     │
- └──────────────────────────┬─────────────────────────────┘
-                            │ (Obtiene resultados: passed / failed)
-                            ▼
- ┌────────────────────────────────────────────────────────┐
- │  3. MARCADO DE RESULTADOS EN GHERKIN                   │
- │     testform suite set "@tc-login=passed" -target=... │
- └──────────────────────────┬─────────────────────────────┘
-                            │ (Actualiza línea "* set status = passed")
-                            ▼
- ┌────────────────────────────────────────────────────────┐
- │  4. CONCILIACIÓN REMOTA CONTRA GITHUB / JIRA           │
- │     testform apply -auto-approve                       │
- └────────────────────────────────────────────────────────┘
-```
-
----
-
-## Generación de Suites por Tags (`suite tags` / `-tags`)
-
-Permite generar instantáneamente un archivo de corrida de pruebas (`.run.feature`) a partir de expresiones de etiquetas con corchetes (`[...]`):
-
-### 1. Dirección a Nivel de Workspace (`[@tag]`)
-Busca en todos los archivos `.case.feature` del workspace y agrupa bajo un bloque `Rule:` cada archivo que contenga escenarios con esa etiqueta:
+## 1. Crear un testrun
 
 ```bash
-npx testform suite -tags="[@smoke]" -title="Smoke Suite Regresión"
+testform spec testrun new -title="Regresión Sprint 42"
 ```
 
-Genera automáticamente el archivo `.run.feature`:
-
-```gherkin
-@testrun @tr-1
-Feature: Smoke Suite Regresión
-
-  Rule: auth.case.feature
-    Scenario: Inicio de sesión exitoso
-      * set status = pending
-
-  Rule: checkout.case.feature
-    Scenario: Pago con tarjeta de crédito
-      * set status = pending
-```
-
-### 2. Dirección Específica de Archivo (`archivo.[@tag]`)
-Filtra únicamente los escenarios que posean la etiqueta indicada dentro de un archivo `.case.feature` específico:
+Agrega casos por archivo o identidad:
 
 ```bash
-npx testform suite -tags="checkout.case.feature.[@smoke]"
+testform spec testrun add -target="@tr-1" -case="checkout.case.feature"
+testform spec testrun add -target="@tr-1" -case="@tc-01" -status=pending
 ```
 
-### 3. Etiquetas Múltiples
-Admite combinar etiquetas separadas por comas. Se incluirá cualquier escenario que cumpla con al menos una de ellas:
+Para seleccionar casos por etiquetas, el comando admite `-include`, `-exclude`, `-fill` y `-test-directory`:
 
 ```bash
-npx testform suite -tags="[@smoke,@critical]"
+testform spec testrun -include=smoke -exclude=manual
+testform spec testrun fill -target="@tr-1"
 ```
 
----
+## 2. Ejecutar el runner real
 
-## Subcomandos de `testform suite`
+Testform no invoca Playwright, Cypress o Vitest desde `spec`.
 
-El comando dispone de 5 operaciones estandarizadas:
-
-| Subcomando | Descripción | Sintaxis Principal |
-| :--- | :--- | :--- |
-| `tags` | Genera una suite `.run.feature` a partir de direcciones de tags entre corchetes. | `testform suite tags "<address>"` o `testform suite -tags="<address>"` |
-| `init` | Crea el esqueleto base de una suite `.run.feature` o `.plan.feature`. | `testform suite init -scope=<testrun\|testplan> [-title=<title>]` |
-| `fill` | Autocompleta bloques `Rule` vacíos en un testrun con los casos de su `.case.feature`. | `testform suite fill -target=<target>` |
-| `link` | Vincula un caso o corrida de prueba dentro de una suite destino. | `testform suite link "<identifier>=<status>" -target=<target>` |
-| `mark` | Registra el estado de ejecución de un caso dentro de la corrida Gherkin. | `testform suite set "<identifier>=<status>" -target=<target>` |
-
----
-
-## Estrategias Unificadas de Identificación
-
-Para evitar inconsistencias, todos los subcomandos de `testform suite` implementan exactamente las mismas estrategias:
-
-### Estrategia de Target (`-target=<target>`)
-Determina la suite destino en `fill`, `link` y `mark`:
-1. **Canonical Address:** `tests/runs/smoke.run.feature.@tr-1` o `smoke.run.feature.@tr-1`
-2. **File Path:** `tests/runs/smoke.run.feature` (o relativo)
-3. **Identity Tag:** `@tr-1`
-
-### Estrategia de Identificador (`<identifier>=<status>`)
-Determina qué caso de prueba se está marcando o enlazando:
-1. **Identity Tag:** `"@tc-1=passed"`
-2. **Canonical / File:** `"checkout.case.feature.@tc-1=passed"`
-3. **Scenario Name:** `"Pago con tarjeta=passed"`
-
-**Estados de ejecución admitidos (Cucumber Gherkin + QA):**
-`passed`, `failed`, `pending`, `skipped`, `undefined`, `ambiguous`, `blocked`.
-
----
-
-## Integración con Pipelines CI/CD
-
-En un pipeline de CI/CD (GitHub Actions, GitLab CI), puedes conectar tu runner automatizado con Testform de manera declarativa:
-
-```yaml
-- name: Generar Suite Smoke
-  run: npx testform suite -tags="[@smoke]" -title="CI PR #${{ github.event.number }}"
-
-- name: Ejecutar Pruebas Automatizadas
-  id: runner
-  run: npx playwright test --reporter=json > test-results.json
-
-- name: Marcar Resultados en la Suite
-  run: |
-    # Script que lee test-results.json y actualiza Testform
-    npx testform suite set "@tc-auth-001=passed" -target="@tr-1"
-    npx testform suite set "@tc-checkout-001=failed" -target="@tr-1"
-
-- name: Conciliar Estado en GitHub Projects
-  run: npx testform apply -auto-approve
+```bash
+npx playwright test --reporter=json > test-results.json
 ```
 
+## 3. Importar resultados
+
+El CLI registra `testform import --results` para JUnit XML, Cucumber JSON y Playwright JSON:
+
+```bash
+testform import --results test-results.json --target "testruns/sprint42.run.feature"
+```
+
+Usa `--auto-create-bugs` solo si los fallos deben generar especificaciones de defectos.
+
+## 4. Registrar un resultado manualmente
+
+```bash
+testform spec testrun set \
+  -target="@tr-1" \
+  -case="@tc-01" \
+  -status=failed \
+  -trace="Checkout devolvió HTTP 500" \
+  -evidence="artifacts/checkout-failure.png"
+```
+
+Los estados disponibles están declarados en la ayuda del comando, incluidos `passed`, `failed`, `pending`, `skipped`, `undefined`, `ambiguous` y `blocked`.
+
+## 5. Construir un testplan
+
+```bash
+testform spec testplan new -title="Release 2.0"
+testform spec testplan add -target="@tp-1" -run="sprint42.run.feature"
+testform spec testplan status -target="@tp-1" -show-detail
+```
+
+## 6. Validar y conciliar
+
+```bash
+testform validate
+testform plan
+testform apply
+```
+
+Inspecciona el plan antes de aplicar. La inicialización del backend, las credenciales del provider y el comportamiento remoto dependen de `main.yml` y de la instalación activa de Testform.
 

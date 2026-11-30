@@ -7,7 +7,7 @@ title: "testform apply"
 testform [global options] apply [options] [plan-file]
 ```
 
-The `testform apply` command executes the actions proposed in a Testform plan. It synchronizes your desired state with the active Provider (creating, updating, or closing issues in GitHub, Jira, etc.) and updates `testform.state` upon completion.
+The `testform apply` command executes the actions proposed in a Testform plan through the active provider and updates `testform.state` on completion. Built-in providers are local, GitHub, and GitLab; other providers must be supplied as custom implementations.
 
 ## Command Options
 

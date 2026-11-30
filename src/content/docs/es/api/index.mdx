@@ -71,7 +71,7 @@ La API de Testform está dividida en los siguientes bloques funcionales:
 Extiende el analizador estático para validar convenciones de nomenclatura, tags obligatorios, estructura de escenarios Gherkin o integración con tickets corporativos antes de generar planes.
 
 ### 2. [Recursos (`registerResource`)](/es/api/resources)
-Registra mapeadores personalizados para traducir escenarios Gherkin a entidades externas (Jira, Zephyr, Azure DevOps, TestRail o servicios propietarios).
+Registra mapeadores personalizados para traducir escenarios Gherkin a entidades externas. Jira, Zephyr, Azure DevOps y TestRail son integraciones personalizadas, no proveedores integrados.
 
 ### 3. [Backends (`IBackend`)](/es/api/backends)
 Implementa conectores de almacenamiento de estado personalizados (`backend.custom`) para guardar el archivo `testform.state` y controlar bloqueos concurrentes en cualquier sistema distribuido (Vault, Redis, Firestore, etc.).
@@ -80,7 +80,7 @@ Implementa conectores de almacenamiento de estado personalizados (`backend.custo
 Implementa conectores para sincronizar el ciclo de vida de casos de prueba, corridas y planes contra APIs de gestión de proyectos.
 
 ### 5. [Evaluador de Expresiones (`evaluateExpression`)](/es/api/expressions)
-Evalúa expresiones tipo HCL `${...}`, llamadas a funciones estándar y lógica condicional programáticamente en Node.js.
+Evalúa expresiones Testform `${...}`, llamadas a funciones integradas y lógica condicional programáticamente en Node.js.
 
 ### 6. [Gestor de Estado (`State`)](/es/api/state)
 Lee, inspecciona, bloquea y actualiza el archivo `testform.state` con control de linaje (*lineage*) y números de serie.

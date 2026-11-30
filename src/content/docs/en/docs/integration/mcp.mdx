@@ -2,134 +2,83 @@
 title: "MCP Server (Model Context Protocol)"
 ---
 
-import { Tabs, TabItem } from '@astrojs/starlight/components';
+The Testform MCP server is a stdio adapter that exposes selected Testform CLI operations plus scaffold, status, attachment, prompt, and resource utilities to MCP clients. It does not implement provider or backend behavior itself; those capabilities still come from the installed Testform CLI and project configuration.
 
-The **Testform MCP Server** (`@fromeroc9/testform-mcp`) implements the open **Model Context Protocol (MCP)** standard, enabling AI assistants and autonomous coding agents (**Claude Desktop**, **Cursor**, **Antigravity**, **Cline**, **Zed**) to interact natively and deterministically with your **Test-as-Code** specifications.
+## Prerequisites
 
-With the MCP server, your AI agent can inspect the state ledger, plan test executions (`testform plan`), apply reconciled changes (`testform apply`), diagnose failed testruns, author standardized BDD specifications, and ingest evidence files in accordance with project governance policies.
+- An MCP client capable of launching stdio servers.
+- A Testform CLI installation discoverable by the MCP wrapper.
+- A Testform workspace for workspace-scoped operations.
 
----
+Example client configuration:
 
-## ⚡ Installation & Setup
-
-You can run the server directly via `npx` (recommended) or clone and run it locally.
-
-<Tabs>
-  <TabItem label="Claude Desktop">
-    Add the server configuration to your `claude_desktop_config.json`:
-
-    * **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
-    * **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
-    * **Linux:** `~/.config/Claude/claude_desktop_config.json`
-
-    ```json
-    {
-      "mcpServers": {
-        "testform": {
-          "command": "npx",
-          "args": ["-y", "@fromeroc9/testform-mcp"]
-        }
-      }
+```json
+{
+  "mcpServers": {
+    "testform": {
+      "command": "npx",
+      "args": ["-y", "@fromeroc9/testform-mcp"]
     }
-    ```
-  </TabItem>
+  }
+}
+```
 
-  <TabItem label="Cursor IDE">
-    Create or edit `.cursor/mcp.json` in your workspace root or in your global Cursor settings:
+Use the configuration file and process model required by your MCP client. The server communicates over stdio rather than exposing a documented HTTP listener.
 
-    ```json
-    {
-      "mcpServers": {
-        "testform": {
-          "command": "npx",
-          "args": ["-y", "@fromeroc9/testform-mcp"]
-        }
-      }
-    }
-    ```
-  </TabItem>
+## Tool reference
 
-  <TabItem label="Antigravity IDE">
-    In your Antigravity IDE configuration or MCP settings file:
+The server registers 13 tools. Their protocol names use the `testform_` prefix:
 
-    ```json
-    {
-      "mcp_servers": {
-        "testform": {
-          "command": "npx",
-          "args": ["-y", "@fromeroc9/testform-mcp"]
-        }
-      }
-    }
-    ```
-  </TabItem>
+| Tool | Delegation | Purpose |
+| :--- | :--- | :--- |
+| `testform_plan` (`plan`) | CLI | Calculate changes against current state. |
+| `testform_apply` (`apply`) | CLI | Reconcile selected changes. |
+| `testform_validate` (`validate`) | CLI | Validate configuration, specifications, and policies. |
+| `testform_query` (`query`) | CLI | Query managed resources with a filter. |
+| `testform_show` (`show`) | CLI | Inspect state, tracked resources, serial, and outputs. |
+| `testform_status` (`status`) | Utility + workspace inspection | Summarize files, scenarios, locks, and scaffold paths. |
+| `testform_scaffold` (`scaffold`) | Scaffold utility | Create a standardized specification. |
+| `testform_report` (`report`) | CLI | Generate a report from state or files. |
+| `testform_import` (`import`) | CLI | Import runner output or bind a remote issue. |
+| `testform_diff` (`diff`) | CLI | Compare local specifications with tracked state. |
+| `testform_destroy` (`destroy`) | CLI | Destroy selected or all managed resources. |
+| `testform_force_unlock` (`force_unlock`) | CLI | Release a state lock by lock ID. |
+| `testform_attach` (`attach`) | Attachment utility | Link or copy evidence for a feature. |
 
-  <TabItem label="Local Binary">
-    To run or test directly from the cloned repository source:
+Typical common arguments include `workspaceDir` and an optional `target`. Consult each tool's MCP input schema for operation-specific parameters before invoking it.
 
-    ```bash
-    git clone https://github.com/fromeroc9/testform-mcp.git
-    cd testform-mcp
-    npm install
-    npm run build
-    node dist/index.js
-    ```
-  </TabItem>
-</Tabs>
+:::caution[Mutation tools]
+`apply`, `destroy`, `import`, and `force_unlock` can change state or files. Use targeting and approval controls appropriate to the client workflow. The MCP wrapper is not a separate authorization boundary.
+:::
 
----
+## Resources
 
-## 🛠️ MCP Tools Catalog
+| URI | Contents |
+| :--- | :--- |
+| `testform://state` | Parsed `testform.state` ledger. |
+| `testform://schema` | Active project configuration summary. |
+| `testform://summary` | Workspace summary. |
 
-The server exposes structured, JSON-Schema-validated tools ensuring safe, deterministic agent actions:
+## Prompts
 
-| Tool | Key Parameters | Description |
-|---|---|---|
-| **`testform_plan`** | `workspaceDir`, `target`, `detailedExitCode`, `json` | Evaluates diffs against the state ledger (`testform.state`) and detects test drift without modifying disk. |
-| **`testform_apply`** | `workspaceDir`, `target`, `autoApprove` | Reconciles declarative specifications and updates the state ledger and remote providers. |
-| **`testform_destroy`** | `workspaceDir`, `target`, `autoApprove`, `lock`, `parallelism` | Destroys remote-managed Testform resources according to configuration (`--parallelism`) and updates state. |
-| **`testform_diff`** | `workspaceDir`, `target`, `refresh` | Displays human-readable differences between local `.feature` files and tracked state. |
-| **`testform_validate`** | `workspaceDir`, `target`, `json` | Validates Gherkin DSL syntax, identity tag formats (`@tc-*`, `@tr-*`), `main.yml` schema, and policy rules. |
-| **`testform_import`** | `results`, `target`, `out`, `autoCreateBugs`, `address`, `issueNumber` | Imports JUnit XML / Playwright JSON / Cucumber JSON results into `.run.feature` or binds an existing remote issue. |
-| **`testform_query`** | `scope` (`testcase`, `testrun`, `testplan`, `bug`), `filter` | Queries resources by tags, priority, or execution status (`status=failed`). |
-| **`testform_show`** | `workspaceDir`, `json` | Inspects the current state ledger, tracked resources, serial number, and outputs. |
-| **`testform_force_unlock`** | `lockId`, `force`, `statePath`, `workspaceDir` | Forcefully releases a stuck state lock by `lockId`. |
-| **`testform_status`** | `workspaceDir` | Returns an aggregate overview of the workspace: file counts, scenarios, locks, and scaffold directories. |
-| **`testform_scaffold`** | `type`, `name`, `title`, `folder`, `target`, `scenarios` | Generates standardized specifications with guaranteed sequential numbering (`@tc-01`, `@tr-01`, etc.). |
-| **`testform_report`** | `type` (`testcase-summary`, `bidimensional`, `manual-vs-automated`, etc.), `format`, `filter`, `groupBy`, `secondaryGroupBy`, `fields`, `source`, `fromFiles`, `target`, `out` | Generates modular QA reports and 2D pivot matrices in `md`, `json`, `csv`, `html`, `xlsx`, or `docx`. |
-| **`testform_attach`** | `filePath`, `targetFeatureFile`, `scenarioName`, `copyToScaffold` | Ingests attachments and evidence respecting governance rules (`scaffold.attach` in `main.yml`). |
+The server also registers prompt templates named `generate-test-cases`, `diagnose-test-failure`, and `create-regression-plan`. Prompts are guidance for the MCP client; they do not replace CLI validation or provider execution.
 
----
+## Execution boundary
 
-## 📦 MCP Resources
+```text
+MCP client
+   |
+   | stdio
+   v
+Testform MCP server
+   |
+   +-- external `testform` CLI for core operations
+   +-- scaffold/status/attach utilities
+   +-- project resource readers
+```
 
-AI agents can read live project context through standard URI endpoints:
+Provider authentication, backend access, and reconciliation behavior originate in the external CLI and its loaded modules. Adding an MCP tool does not add a provider or backend implementation.
 
-* **`testform://state`** (`application/json`): The parsed `testform.state` ledger containing all tracked resources, engine version, and reconciliation lineage.
-* **`testform://schema`** (`application/json`): Active configuration from `main.yml` (backend, providers, and scaffold folder mappings).
-* **`testform://summary`** (`application/json`): Real-time metrics on test cases, active runs, defects, and coverage.
+## Source boundaries
 
----
-
-## 💡 MCP Prompts
-
-The server includes pre-engineered prompt workflows guiding AI models toward Test-as-Code best practices:
-
-1. **`generate-test-cases`**: Converts user stories or acceptance criteria into declarative `.case.feature` files with positive, negative, and edge scenarios.
-2. **`diagnose-test-failure`**: Analyzes execution traces from a failed testrun and generates linked `.bug.feature` specifications under `Rule: <case.feature>` with `@depends_on(@tc-01)` or `@tc-01` bindings.
-3. **`create-regression-plan`**: Designs rule-based master `.plan.feature` suites for release verification.
-
----
-
-## 💬 Natural Language Interaction Examples
-
-Once connected, your AI assistant can be prompted directly:
-
-> *"Evaluate the impact of our current test case changes by running a plan."*  
-> → The agent triggers `testform_plan`.
-
-> *"Create a new test case file for password reset with 3 scenarios."*  
-> → The agent triggers `testform_scaffold` with `type: "testcase"`.
-
-> *"Find all high-severity bugs and generate an Excel QA report."*  
-> → The agent triggers `testform_query` followed by `testform_report`.
+The 13-tool registration and the three resource URIs are defined in `testform-mcp/src/server.ts`. CLI delegation and scaffold/status/attach behavior are implemented by the files under `testform-mcp/src/tools/` and the external Testform installation.

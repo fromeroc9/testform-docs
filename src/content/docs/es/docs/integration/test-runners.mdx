@@ -26,10 +26,16 @@ test.describe('@tc-auth-001 Inicio de sesion de usuarios', () => {
 });
 ```
 
-## Orquestacion con `testform suite`
+## Flujo de integración
 
-Al ejecutar `testform suite -tags="@smoke"`, Testform:
-1. Mapea la etiqueta `@smoke` a los casos correspondientes.
-2. Invoca `npx playwright test --grep "@tc-auth-001"`.
-3. Captura la tasa de exito, trazas de error y capturas de pantalla, asociandolas al artefacto `@tr-[id]`.
+Testform no ejecuta Playwright automáticamente. Crea o actualiza un testrun con `testform spec`, ejecuta el runner por separado e importa el resultado generado:
+
+```bash
+testform spec testrun new -title="Autenticación E2E"
+testform spec testrun add -target="@tr-1" -case="@tc-auth-001"
+npx playwright test --reporter=json > test-results.json
+testform import --results test-results.json --target "testruns/authentication.run.feature"
+```
+
+Los formatos de resultados registrados por el CLI son JUnit XML, Cucumber JSON y Playwright JSON. Confirma que el reporter produce un JSON compatible antes de documentar automatizaciones específicas.
 

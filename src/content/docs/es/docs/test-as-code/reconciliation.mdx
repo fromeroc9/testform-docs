@@ -12,7 +12,7 @@ Cuando ejecutas `testform plan` o `testform apply`, el motor realiza las siguien
 1. **Adquisicion de Bloqueo (Locking):** Adquiere un mutex distribuido en el backend de estado para evitar ejecuciones simultaneas.
 2. **Descubrimiento y Parsing:** Lee y analiza todos los archivos `.feature` dentro de los directorios definidos en `scopes`.
 3. **Carga del Ledger de Estado:** Descarga y deserializa el archivo `testform.state`.
-4. **Consulta Remota (Refresh Opcional):** Si no se especifico `-refresh=false`, consulta las APIs remotas (GitHub, GitLab, Jira) para verificar si los recursos fueron modificados fuera de banda.
+4. **Consulta Remota (Refresh Opcional):** Si no se especificó `-refresh=false`, consulta el estado remoto cuando el provider activo soporta refresco. Los providers integrados son local, GitHub y GitLab.
 5. **Calculo de Diferencias (Diff Computation):** Compara los hashes SHA-256 y atributos clave de cada recurso.
 6. **Construccion del Grafo Aciclico Dirigido (DAG):** Ordena las operaciones segun las relaciones de dependencia (`depends_on`, `suite`).
 7. **Ejecucion y Commit:** Aplica las operaciones en orden topologico y escribe el nuevo estado con un incremento en el numero de serial.
@@ -42,8 +42,8 @@ Testform resuelve el orden de ejecucion construyendo un grafo dirigido sin ciclo
 
 ## Drift & Resolución de Conflictos
 
-Si un usuario modifica un caso de prueba directamente en la interfaz web de Jira o GitHub sin pasar por Git:
+Si alguien modifica directamente un recurso gestionado en un flujo compatible de GitHub o GitLab sin actualizar el workspace:
 
 - **Modo Deteccion (`plan`):** Testform detectara que el hash remoto difiere del hash registrado en el ledger y mostrara un diff indicando la desviacion.
-- **Modo Restauracion (`apply`):** Testform sobrescribira la modificacion externa con la definicion autoritativa declarada en Git, eliminando la deriva y restaurando el estado deseado.
+- **Modo Restauración (`apply`):** En operaciones compatibles, Testform concilia los cambios planificados con el provider. Los providers personalizados definen su propia semántica de refresco y mutación.
 

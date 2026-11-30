@@ -1,19 +1,19 @@
 ---
-title: "Migration from Jira / Zephyr / QMetry"
+title: "Migrating from External QA Tools"
 ---
 
 
-Learn how to import existing issues and test cases from Jira or GitHub Projects into the Testform state ledger without regenerating remote IDs.
+Testform does not provide built-in Jira, Zephyr, or QMetry providers. Use this page to plan a migration into YAML/Gherkin and, where applicable, bind resources to an active supported or custom provider.
 
 ## The `testform import` Command
 
-The `import` command binds a declarative test case authored in a local `.feature` file to an existing external entity in your QA platform:
+The `import` command can bind a local declarative resource to an existing remote issue through the **active provider**:
 
 ```bash
 testform import <resource_address> <remote_id>
 ```
 
-## Step-by-Step: Importing from GitHub Issues
+## Step-by-Step: Binding a GitHub Issue
 
 1. **Declare Local Feature:** Create `tests/features/login.case.feature` with identity tag `@tc-login-001`.
 2. **Execute Import:**
@@ -27,13 +27,15 @@ testform import <resource_address> <remote_id>
    Computing SHA-256 state hash...
    Resource successfully registered into state ledger.
    ```
-4. **Verify Plan:**
+4. **Verify the plan:**
    ```bash
    npx testform plan
    ```
-   Expected output:
+   The exact result depends on provider data and workspace state. A clean plan should report no unintended actions:
    ```text
    Plan: 0 to add, 0 to change, 0 to destroy.
-   Your local specifications and remote QA tracker are in complete synchronization.
+   Your planned state matches the provider data visible to this workspace.
    ```
+
+For Jira, Zephyr, QMetry, or another unsupported platform, first export the source data, convert it to Testform Gherkin/YAML, and implement a custom `IProvider` if remote synchronization is required. `testform import` itself does not install or emulate that integration.
 

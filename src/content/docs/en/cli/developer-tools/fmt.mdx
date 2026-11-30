@@ -27,17 +27,17 @@ tests/checkout/cart.case.feature
 2 files reformatted.
 ```
 
-## CI/CD Linter Mode (`-check`)
+## CI/CD Linter Mode (`--check`)
 
 In automated pull request workflows, run:
 ```bash
-testform fmt -check
+testform fmt --check
 ```
 If any developer submitted unformatted Gherkin code, the command exits with code `3` and prints the offending file paths.
 
 ## Exit Codes
 
-- `0`: All files formatted (or already formatted when running with `-check`).
+- `0`: All files formatted (or already formatted when running with `--check`).
 - `1`: Error processing files.
-- `3`: Files require formatting (only when running with `-check`).
+- `3`: Files require formatting (only when running with `--check`).
 

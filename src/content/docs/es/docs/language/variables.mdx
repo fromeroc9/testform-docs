@@ -92,7 +92,7 @@ variable:
 :::caution
 **Limitación Técnica Actual:**
 1. **Sin indexación por corchetes:** Sintaxis como `${var.browsers[0]}` o `${var.database.host}` **no están soportadas directamente en el parser sintáctico**.
-2. **Acceso mediante Funciones HCL:** Para trabajar con colecciones o listas en la versión actual, utiliza las funciones del motor AST:
+2. **Acceso mediante funciones de Testform:** Para trabajar con colecciones o listas en la versión actual, utiliza las funciones del motor AST:
    * **`contains(list, val)`**: Verifica si un elemento existe en una lista.
    * **`element(list, index)`**: Obtiene el elemento por índice numérico.
    * **`length(list)`**: Cuenta la cantidad de elementos.

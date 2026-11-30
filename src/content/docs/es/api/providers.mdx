@@ -1,220 +1,146 @@
 ---
 title: "Proveedores: Interfaz IProvider"
-description: "Referencia de la API programática para desarrollar adaptadores de integración de proveedores en Testform."
+description: "Referencia de API para adaptadores de proveedores integrados y personalizados de Testform."
 ---
 
-Los proveedores (*Providers*) en Testform son adaptadores que traducen las intenciones de sincronización de pruebas declarativas hacia plataformas remotas (GitHub, GitLab, Jira, Zephyr, TestRail, microservicios REST o APIs propietarias como una Pokédex).
+Un proveedor conecta el ciclo de vida de recursos de Testform con un sistema externo. El proveedor valida y expone manejadores de recursos; Testform coordina el plan, el estado y las llamadas a esos manejadores.
 
-Cualquier proveedor personalizado debe satisfacer el contrato de interfaz `IProvider`.
+## Requisitos
 
----
+- Usa un nombre aceptado por `Config.getProviderType()`.
+- Un proveedor personalizado debe poder cargarse desde `provider.<name>.source` o instalarse mediante `testform.required_providers` y `testform init`.
+- El código del proveedor proporciona su propio cliente de API, credenciales y semántica remota.
 
-## 1. Contrato de la Interfaz `IProvider`
+## Proveedores integrados
 
-La interfaz `IProvider` es **100% pura y agnóstica**: no impone conceptos de tickets, issues ni métodos predeterminados de plataformas específicas. Todo el comportamiento de transporte y persistencia se delega en su bus de recursos (`resources`):
+El código fuente registra tres proveedores integrados:
+
+| Proveedor | Estado | Claves de configuración verificadas |
+| :--- | :--- | :--- |
+| `local` | Integrado | `schema` es opcional |
+| `github` | Integrado | `owner`, `repository`, `project_id`, `token_env` |
+| `gitlab` | Integrado | `host`, `project_id`, `token_env` |
+
+Jira, Zephyr, TestRail y Azure DevOps **no son integrados**. Cualquier integración con ellos debe implementarse y cargarse como proveedor personalizado; “personalizado” no equivale a “integrado”.
+
+```yaml
+# main.yml: nombres consumidos por Config.getGitHub()
+provider:
+  github:
+    owner: "mi-organizacion"
+    repository: "mi-aplicacion"
+    project_id: 12
+    token_env: "GITHUB_TOKEN"
+```
+
+La configuración interna `IGitHubConfig` usa `projectId`, pero YAML se mapea desde `project_id`. No uses `project_number` o `projectId` como nombre YAML documentado.
+
+## `IProvider`
 
 ```typescript
 export interface IProvider {
   name?: string;
-
-  /**
-   * Formatea el identificador remoto mostrado en la consola y el ledger de estado (.testform/state.json).
-   * Ejemplos: '#105' (GitHub), 'GL#105' (GitLab), 'QA-402' (Jira), 'PK#25' (Pokedex), 'local:1'.
-   */
   formatRemoteId(id: number | string): string;
-
-  /**
-   * Mapa de recursos gestionados por este proveedor (ej. { 'register-pokemon', issue, testrun, defect }).
-   * Cada manejador expone el ciclo de vida CRUD estándar (create, read, update, delete), alias REST y funciones custom.
-   */
   resources: Record<string, IProviderResourceHandler>;
-
-  /**
-   * Alias opcional para `resources`.
-   */
   apis?: Record<string, IProviderResourceHandler>;
-
-  /**
-   * Funciones custom arbitrarias, clientes SDK y métodos auxiliares (ej. subirFotoPokemon()).
-   */
   [customProperty: string]: any;
 }
 ```
 
----
+| Miembro | Requerido | Propósito |
+| :--- | :---: | :--- |
+| `formatRemoteId` | Sí | Formatea el identificador remoto para estado y consola. |
+| `resources` o `apis` | Sí | Mapea nombres de recurso a manejadores de ciclo de vida. |
+| `name` | No | Nombre legible del proveedor. |
+| miembros personalizados | No | Clientes, acciones o utilidades propias. |
 
-## 2. Manejador de Recursos: `IProviderResourceHandler`
-
-Para soportar cualquier tipo de entidad o API agnóstica (sin forzar conceptos de issues), el proveedor define manejadores con métodos CRUD estándar (paridad con Terraform), alias REST y métodos RPC custom:
+## `IProviderResourceHandler`
 
 ```typescript
 export interface IProviderResourceHandler<TAttrs = any, TResult = any> {
-  // ─── Métodos del Ciclo de Vida CRUD (Estándar Principal / Terraform Parity) ───
   create?(attributes: TAttrs, context?: any): Promise<TResult>;
   read?(id: string | number, context?: any): Promise<TResult | null>;
   update?(id: string | number, attributes: Partial<TAttrs>, context?: any): Promise<TResult>;
   delete?(id: string | number, context?: any): Promise<void>;
 
-  // ─── Alias Opcionales para Providers REST Puros ───
   post?(attributes: TAttrs, context?: any): Promise<TResult>;
   get?(id: string | number, context?: any): Promise<TResult | null>;
   patch?(id: string | number, attributes: Partial<TAttrs>, context?: any): Promise<TResult>;
   put?(id: string | number, attributes: TAttrs, context?: any): Promise<TResult>;
 
-  // ─── Acciones y Funciones Personalizadas Arbitrarias ───
   [customAction: string]: ((...args: any[]) => Promise<any>) | undefined;
 }
 ```
 
----
+`validateProvider()` exige `formatRemoteId`, al menos un manejador y al menos un manejador con los cuatro métodos del ciclo: `create`, `read`, `update` y `delete`.
 
-## 3. Ejemplo Completo: Proveedor Pokédex (`register-pokemon` con Foto)
+## Ejemplo de proveedor personalizado
 
-A continuación se muestra un proveedor agnóstico que implementa el recurso `register-pokemon` con métodos CRUD y una función custom `subirFotoPokemon`:
-
-```typescript
-// ./custom-providers/pokedex-provider.ts
-import { IProvider, IProviderResourceHandler } from '@fromeroc9/testform';
-
-export default class PokedexProvider implements IProvider {
-  public name = 'pokedex';
-
-  // 1. Manejador del recurso agnóstico 'register-pokemon'
-  public resources: Record<string, IProviderResourceHandler> = {
-    'register-pokemon': {
-      create: async (attrs: any, context?: any) => {
-        const res = await fetch('https://pokeapi.co/api/v2/pokemon', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(attrs)
-        });
-        const data = await res.json();
-        return { id: data.id, number: data.id };
-      },
-      read: async (id: number | string) => {
-        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
-        return res.ok ? await res.json() : null;
-      },
-      update: async (id: number | string, attrs: any) => {
-        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(attrs)
-        });
-        return await res.json();
-      },
-      delete: async (id: number | string) => {
-        await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`, { method: 'DELETE' });
-      }
-    }
-  };
-
-  // 2. Función personalizada expuesta para ser invocada desde Resource.lifecycle
-  public async subirFotoPokemon(pokemonId: string | number, fotoUrl: string): Promise<void> {
-    console.log(`Subiendo foto del Pokémon #${pokemonId} desde ${fotoUrl}...`);
-    // Almacenamiento en S3 o servicio multimedia
-  }
-
-  formatRemoteId(id: number | string): string {
-    return `PK#${id}`;
-  }
-}
-```
-
----
-
-## 4. Proveedores Multi-Recurso (Manejo de Múltiples Recursos)
-
-Cuando un proveedor soporta diferentes tipos de entidades (por ejemplo, incidencias `issue`, ejecuciones de pruebas `testrun` o defectos `defect`), cada una se declara como un manejador independiente dentro del objeto `resources`:
+El siguiente proveedor es explícitamente **personalizado y en memoria**. Ilustra el contrato; un adaptador real reemplazaría el mapa por llamadas a su API.
 
 ```typescript
-// ./custom-providers/jira.ts
-import { IProvider, IProviderResourceHandler } from '@fromeroc9/testform';
+import type {
+  IProvider,
+  IProviderResourceHandler
+} from "@fromeroc9/testform";
 
-export default class JiraProvider implements IProvider {
-  public name = 'jira';
+const records = new Map<string, Record<string, unknown>>();
 
-  public resources: Record<string, IProviderResourceHandler> = {
-    // 1. Manejador para casos de prueba / incidencias
+export default class ExampleProvider implements IProvider {
+  name = "example";
+
+  resources: Record<string, IProviderResourceHandler> = {
     issue: {
-      create: async (attrs: any) => {
-        const res = await fetch(`https://empresa.atlassian.net/rest/api/3/issue`, {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${process.env.JIRA_TOKEN}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ fields: { summary: attrs.title, description: attrs.body } })
-        });
-        const data = await res.json();
-        return { id: data.id, number: parseInt(data.key.split('-')[1], 10), title: attrs.title, state: 'open' };
+      create: async (attributes) => {
+        const id = String(records.size + 1);
+        const record = { id, number: Number(id), ...attributes };
+        records.set(id, record);
+        return record;
       },
-      read: async (id: number | string) => {
-        const res = await fetch(`https://empresa.atlassian.net/rest/api/3/issue/${id}`);
-        return res.ok ? await res.json() : null;
+      read: async (id) => records.get(String(id)) ?? null,
+      update: async (id, attributes) => {
+        const record = { ...(records.get(String(id)) ?? {}), ...attributes };
+        records.set(String(id), record);
+        return record;
       },
-      update: async (id: number | string, attrs: any) => {
-        const res = await fetch(`https://empresa.atlassian.net/rest/api/3/issue/${id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(attrs)
-        });
-        return await res.json();
-      },
-      delete: async (id: number | string) => {
-        await fetch(`https://empresa.atlassian.net/rest/api/3/issue/${id}`, { method: 'DELETE' });
-      }
-    },
-
-    // 2. Manejador para ejecuciones de prueba (Test Runs)
-    testrun: {
-      create: async (attrs: any) => {
-        // Lógica de persistencia en Jira / Xray / Zephyr
-        return { id: `TR-${Date.now()}`, number: 1 };
-      },
-      read: async (id: number | string) => {
-        return null;
-      },
-      update: async (id: number | string, attrs: any) => {
-        return { id, number: Number(id) };
-      },
-      delete: async (id: number | string) => {
-        // Eliminación en Jira / Xray
+      delete: async (id) => {
+        records.delete(String(id));
       }
     }
   };
 
   formatRemoteId(id: number | string): string {
-    return `JIRA-${id}`;
+    return `EX-${id}`;
   }
 }
 ```
 
----
-
-## 5. Declaración en `main.yml`
-
-Con paridad estricta a Terraform, los proveedores deben declararse en `testform.required_providers`:
+## Carga de un proveedor personalizado
 
 ```yaml
 testform:
-  required_version: ">= 1.0.0"
   required_providers:
-    pokedex: "./custom-providers/pokedex-provider.ts"
-    jira: "git::https://gitlab.empresa.com/qa/providers.git//jira.ts?ref=v1.2.0"
+    example: "./custom-providers/example-provider.ts"
 
 provider:
-  pokedex:
-    api_url: "https://pokeapi.co/api/v2"
+  example:
+    api_url: "https://api.example.invalid"
 ```
 
----
+`source` también puede colocarse directamente bajo el proveedor cuando no se usa `required_providers`. La instalación desde Git o npm, las rutas locales y la búsqueda de proveedores instalados se implementan en `createProvider()` y `loadCustomProvider()`.
 
-## 6. Generación con la CLI (`testform providers scaffold`)
+:::caution[Límite del contrato]
+El módulo del proveedor controla autenticación, solicitudes y comportamiento remoto. El núcleo controla selección de configuración, orquestación, planificación y estado. Un proveedor personalizado no queda automáticamente soportado por Studio, MCP o un backend.
+:::
 
-Para crear la plantilla de un nuevo proveedor con métodos CRUD pre-configurados:
+## Inspección con CLI
 
 ```bash
-# 1. Archivo único en TypeScript:
-testform providers scaffold pokedex
-
-# 2. Proyecto completo listo para Git / npm con Vitest y TypeScript:
-testform providers scaffold pokedex --project
+testform providers
+testform providers scaffold example
+testform providers scaffold example --project
 ```
+
+## Límites de la fuente
+
+Las referencias autoritativas son `src/providers/interface.ts`, `src/providers/validation.ts`, `src/providers/loader.ts` y `src/providers/custom.ts` del repositorio Testform. Esta página no garantiza el comportamiento de un proveedor de terceros.
