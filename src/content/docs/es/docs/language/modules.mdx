@@ -52,14 +52,14 @@ Testform soporta la descarga e inicialización automática de módulos alojados 
 ```yaml
 module:
   shared_auth:
-    source: "git::https://github.com/mi-org/test-modules.git//auth?ref=v1.2.0"
+    source: "git::https://github.com/mi-org/test-modules.git//auth?ref=v1.1.4"
     base_url: "https://qa.empresa.com"
 ```
 
 El formato de URL sigue la convención estándar de Terraform:
 - **Prefijo:** `git::https://...` o `git::ssh://...`
 - **Subdirectorio:** `//ruta/subdirectorio`
-- **Versión o Tag:** `?ref=v1.2.0` o `?ref=main` (si se omite y defines un constraint `version`, `testform init` resuelve automáticamente el tag semver más alto compatible)
+- **Versión o Tag:** `?ref=v1.1.4` o `?ref=main` (si se omite y defines un constraint `version`, `testform init` resuelve automáticamente el tag semver más alto compatible)
 
 Durante `testform init`, los módulos se clonan de forma real y recursiva en `.testform/modules/<nombre>/`. Cualquier submódulo declarado dentro de un módulo instalado se resuelve como `<padre>.<hijo>` en `.testform/modules/<padre>.<hijo>/` y se registra en el manifiesto `.testform/modules/modules.json` para su resolución en tiempo de ejecución.
 

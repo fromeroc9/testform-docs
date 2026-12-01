@@ -122,7 +122,7 @@ testform:
   required_version: ">= 1.0.0"
   required_providers:
     # 1. Single file from Git (Subpath with version tag)
-    gitlab: "git::https://gitlab.mycompany.com/qa/providers.git//gitlab.ts?ref=v1.2.0"
+    gitlab: "git::https://gitlab.mycompany.com/qa/providers.git//gitlab.ts?ref=v1.1.4"
 
     # 2. Full Git repository with object syntax
     jira:
@@ -169,7 +169,7 @@ Downloads **only a specific file** (e.g. `gitlab.ts` or `jira.js`) inside a Git 
 testform:
   required_providers:
     # Syntax: git::<REPO_URL>//<SUBPATH>?ref=<TAG_OR_BRANCH>
-    gitlab: "git::https://gitlab.mycompany.com/qa/providers.git//gitlab.ts?ref=v1.2.0"
+    gitlab: "git::https://gitlab.mycompany.com/qa/providers.git//gitlab.ts?ref=v1.1.4"
 ```
 
 ### B. Full Git Repository
@@ -331,7 +331,7 @@ Ideal for: **Publishing providers to private registries (GitLab Package Registry
    ```json
    {
      "name": "@my-org/testform-provider-gitlab",
-     "version": "1.2.0",
+     "version": "1.1.4",
      "main": "dist/index.js",
      "types": "dist/index.d.ts",
      "files": ["dist"]
@@ -344,7 +344,7 @@ Ideal for: **Publishing providers to private registries (GitLab Package Registry
      required_providers:
        gitlab:
          source: "@my-org/testform-provider-gitlab"
-         version: "1.2.0"
+         version: "1.1.4"
    ```
 
 ---
@@ -694,8 +694,8 @@ testform init
 Terminal output:
 ```text
 Initializing provider plugins...
-- Installing gitlab from git::https://gitlab.mycompany.com/...//gitlab.ts?ref=v1.2.0...
-- Installed gitlab v1.2.0 (entrypoint: gitlab.ts)
+- Installing gitlab from git::https://gitlab.mycompany.com/...//gitlab.ts?ref=v1.1.4...
+- Installed gitlab v1.1.4 (entrypoint: gitlab.ts)
 
 Testform has created or updated `.testform.lock` and `.testform/cache/lock.json` to record provider selections.
 Include this file in your version control repository.
@@ -712,7 +712,7 @@ Visual tree output:
 ```text
 Providers required by configuration:
 .
-├── provider[gitlab] 1.2.0 (git::https://gitlab.mycompany.com/qa/providers.git//gitlab.ts?ref=v1.2.0)
+├── provider[gitlab] 1.1.4 (git::https://gitlab.mycompany.com/qa/providers.git//gitlab.ts?ref=v1.1.4)
 └── provider[jira] 1.0.0 (git::https://github.com/mycompany/testform-provider-jira.git)
 ```
 
@@ -724,8 +724,8 @@ Ensures every team member and CI/CD runner downloads identical code by validatin
 # Manual edits may be lost in future updates.
 
 provider "gitlab" {
-  version     = "1.2.0"
-  constraints = ">= 1.2.0"
+  version     = "1.1.4"
+  constraints = ">= 1.1.4"
   hashes = [
     "h1:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
   ]

@@ -135,6 +135,16 @@ npm run preview
 
 > **Note:** The build executes Starlight's static site generation and generates the Pagefind offline search index across all 190+ pages.
 
+### Update the Documented Testform Version
+
+To replace a Testform CLI version throughout the active English and Spanish content:
+
+```bash
+npm run version:testform -- 1.2.0 1.1.4
+```
+
+The command defaults to the same `1.2.0` → `1.1.4` update when no versions are passed. It intentionally leaves `CHANGELOG.md` untouched so release history remains accurate.
+
 ---
 
 ## 📁 Repository Structure

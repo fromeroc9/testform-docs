@@ -50,7 +50,7 @@ module:
     source: "./modules/auth"
   checkout:
     source: "./modules/checkout"
-    version: "1.2.0"
+    version: "1.1.4"
   remote_qa:
     source: "git::https://github.com/my-org/qa-modules.git//auth?ref=v2.0.0"
 ```
@@ -62,7 +62,7 @@ $ testform modules
 Modules declared by configuration:
 .
 ├── "auth"[./modules/auth]
-├── "checkout"[./modules/checkout] 1.2.0
+├── "checkout"[./modules/checkout] 1.1.4
 └── "remote_qa"[git::https://github.com/my-org/qa-modules.git//auth?ref=v2.0.0] v2.0.0
 ```
 
@@ -86,7 +86,7 @@ $ testform modules -json
     {
       "key": "checkout",
       "source": "./modules/checkout",
-      "version": "1.2.0"
+      "version": "1.1.4"
     },
     {
       "key": "remote_qa",

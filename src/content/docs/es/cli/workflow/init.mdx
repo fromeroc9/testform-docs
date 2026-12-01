@@ -48,7 +48,7 @@ Initializing provider plugins...
 - Installing builtin/github v1.1.0-beta.9...
 - Installed builtin/github v1.1.0-beta.9
 - Finding git::https://gitlab.miempresa.com/qa/providers.git versions matching ">= 1.0.0"...
-- Installing gitlab v1.2.0 (entrypoint: gitlab.ts)...
+- Installing gitlab v1.1.4 (entrypoint: gitlab.ts)...
 
 Testform has created/updated the lock file .testform.lock to record the provider
 selections it made above. Include this file in your version control repository
@@ -87,7 +87,7 @@ Durante la fase `Initializing provider plugins...`, Testform lee el bloque `test
    ```yaml
    testform:
      required_providers:
-       gitlab: "git::https://gitlab.miempresa.com/qa/providers.git//gitlab.ts?ref=v1.2.0"
+       gitlab: "git::https://gitlab.miempresa.com/qa/providers.git//gitlab.ts?ref=v1.1.4"
    ```
 2. **Repositorios Git Completos:**
    Clona el repositorio del provider en la versión o tag exacto:
@@ -122,8 +122,8 @@ Al completar la instalación, `testform init` registra los checksums SHA-256 cal
 # Manual edits may be lost in future updates.
 
 provider "gitlab" {
-  version     = "1.2.0"
-  constraints = ">= 1.2.0"
+  version     = "1.1.4"
+  constraints = ">= 1.1.4"
   hashes = [
     "h1:A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0U1v=",
   ]

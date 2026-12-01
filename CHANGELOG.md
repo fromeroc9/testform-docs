@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [1.4.0] - 2026-12-01
 
 ### Added
 
@@ -23,11 +23,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Node.js 22 Documentation Baseline (`package.json`, `README.md`, integration and CI examples):**
+  - Documented Node.js `>=22.23.4` consistently across local development, VS Code integration, CLI requirements, and GitHub Actions examples.
+- **Testform Studio Hosting (`README.md`, landing pages, integration guides):**
+  - Added `https://testform-studio.vercel.app` to the ecosystem surfaces and Studio guidance in English and Spanish.
+  - Updated landing-page Studio calls to action to open the hosted Vercel application.
 - **Hybrid Ecosystem Licensing & GA Documentation (`package.json`, legal pages, landing pages):**
   - Documented Apache-2.0 for the CLI/SDK, VS Code extension, and MCP server; AGPL-3.0-or-later for Studio; and MIT for documentation code with CC-BY-4.0 for prose. Updated portal metadata and licensing copy accordingly.
-  - Updated the portal to present Testform CLI v1.1.1 as GA and showcase Studio v1.0.0 and the SDK, removing obsolete beta references.
+  - Updated the portal to present Testform CLI v1.1.4 as the local source release, showcase Studio v1.1.0 and the SDK, and remove obsolete beta references.
 - **Landing Pages & Header Compliance (`src/components/Header.astro`, `src/pages/en/index.astro`, `src/pages/es/index.astro`):**
-  - Synced version references to `v1.1.1` and updated install commands and npm links from `@fromeroc9/testform` to `@fromeroc9/testform`.
+  - Synced version references to `v1.1.4` and refreshed package installation links.
   - Replaced third-party brand SVGs (VS Code ribbon and GitHub Octicon) with generic accessible code/repository SVG icons.
   - Replaced unverifiable marketing claims with accurate descriptions (Drift Detection, SHA-256 Content Hash, Local & Self-Hosted Backends, No Testform Seat Fees) and added an illustrative-estimate disclaimer to the ROI calculator.
 
