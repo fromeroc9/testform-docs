@@ -33,6 +33,7 @@ The Testform ecosystem is composed of three interconnected solutions designed to
 | Solution | Description | Repositories & Registries |
 | :--- | :--- | :--- |
 | ⚡ **Testform CLI** | Core declarative Test-as-Code state orchestration engine for Git. Planning, reconciliation, and reporting. | [![NPM](https://img.shields.io/badge/npm-package-CB3837?style=flat-square&logo=npm&logoColor=white)](https://www.npmjs.com/package/@fromeroc9/testform) · [GitHub: fromeroc9/testform](https://github.com/fromeroc9/testform) |
+| 🖥️ **Testform Studio** | Visual workspace IDE for Test Cases, Runs, Plans, Bugs, reports, and state drift inspection. | 🌐 **[Open on Vercel](https://testform-studio.vercel.app)** · [GitHub: fromeroc9/testform-studio](https://github.com/fromeroc9/testform-studio) |
 | 📖 **Documentation Portal** | Comprehensive bilingual documentation, guides, architecture deep-dives, CLI reference, and API specs. | 🌐 **[testform-docs Portal](https://fromeroc9.github.io/testform-docs/)** · [GitHub: fromeroc9/testform-docs](https://github.com/fromeroc9/testform-docs) |
 | 🧩 **VS Code Extension** | Official IDE language support: Testform DSL IntelliSense, syntax highlighting, Test Explorer, and state visualizer. | [![VS Code Marketplace](https://img.shields.io/badge/VS%20Code-Marketplace-007ACC?style=flat-square&logo=visualstudiocode&logoColor=white)](https://marketplace.visualstudio.com/items?itemName=fromeroc9.testform-dsl) [![Open VSX](https://img.shields.io/badge/Open%20VSX-Registry-9E00FF?style=flat-square&logo=eclipseche&logoColor=white)](https://open-vsx.org/extension/fromeroc9/testform-dsl) · [GitHub: fromeroc9/testform-vscode](https://github.com/fromeroc9/testform-vscode) |
 
@@ -44,6 +45,7 @@ The Testform ecosystem is composed of three interconnected solutions designed to
 - **Spanish Documentation (Default):** [https://fromeroc9.github.io/testform-docs/es/](https://fromeroc9.github.io/testform-docs/es/)
 - **English Documentation:** [https://fromeroc9.github.io/testform-docs/en/](https://fromeroc9.github.io/testform-docs/en/)
 - **Core CLI Engine:** [fromeroc9/testform](https://github.com/fromeroc9/testform)
+- **Testform Studio:** [https://testform-studio.vercel.app](https://testform-studio.vercel.app)
 - **VS Code Extension:** [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=fromeroc9.testform-dsl) · [Open VSX Registry](https://open-vsx.org/extension/fromeroc9/testform-dsl)
 
 ---
@@ -92,7 +94,7 @@ The portal covers over 190 pages structured into four main areas:
 ### Prerequisites
 
 Ensure you have the following installed:
-- **Node.js:** version `18.0.0` or higher (`node -v`)
+- **Node.js:** version `22.23.4` or higher (`node -v`)
 - **NPM:** version `9.0.0` or higher (`npm -v`)
 - **Git**
 
@@ -202,7 +204,7 @@ When adding or updating documentation:
 
 Deployments are fully automated via GitHub Actions:
 - Any push or merge to the `main` or `master` branch triggers `.github/workflows/deploy.yml`.
-- The workflow builds the static site with Node.js 24 and deploys the artifact directly to **GitHub Pages**.
+- The workflow builds the static site with Node.js 22 and deploys the artifact directly to **GitHub Pages**.
 
 ---
 
