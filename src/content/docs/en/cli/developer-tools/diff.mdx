@@ -9,7 +9,7 @@ testform [global options] diff [options]
 
 The `testform diff` command performs a direct, read-only comparison between your local `.feature` files and the recorded state file (`testform.state`). 
 
-Unlike `testform plan` (which checks remote Provider APIs for drift), `testform diff` runs **100% locally and instantaneously**, making it ideal for fast pre-commit checks and editor plugins.
+By default, the comparison uses the recorded state. A remote backend still requires access to that backend. Add `-remote` to check tracked provider issues for missing resources and title or label differences. This is not a comparison of every provider field.
 
 ## Command Options
 
@@ -17,7 +17,9 @@ Unlike `testform plan` (which checks remote Provider APIs for drift), `testform 
 | :--- | :--- | :--- |
 | `-target=address` | — | Limits diffing to a specific resource address. |
 | `-no-color` | `false` | Disables colored console output. |
-| `-json` | `false` | Emits diff results as JSON. |
+| `-remote` | `false` | Compares tracked issues against the live provider. |
+| `-detailed-exitcode` | `false` | CI mode: returns 2 for differences and 1 for failed checks. Available starting with Testform 1.1.5. |
+| `-interactive` | `false` | Resolves remote drift interactively; incompatible with `-detailed-exitcode`. |
 
 ## Real Execution Example
 
@@ -37,7 +39,29 @@ Diff summary: 1 scenario modified, 1 scenario added, 0 scenarios removed.
 
 ## Exit Codes
 
-- `0`: Diff completed successfully (no differences found).
-- `1`: Error reading files or invalid syntax.
-- `2`: Differences detected between local code and state.
+Without `-detailed-exitcode`, detected differences do not change the exit code. With this option:
+
+- `0`: No differences detected in the checked resources.
+- `1`: The check failed, for example because provider initialization or a remote read raised an error.
+- `2`: Local or remote differences detected, including tracked issues reported as missing by the provider.
+
+Some providers return a missing result rather than propagating read errors. These results also block CI with code 2; they are not proof that the issue was deleted.
+
+## Blocking CI on plan changes and remote drift
+
+Requires a published CLI version containing this option (1.1.5 or later):
+
+```yaml
+- name: Check plan
+  id: plan
+  run: testform plan -lock=false -refresh=false -detailed-exitcode
+
+- name: Check remote drift
+  if: ${{ !cancelled() && (steps.plan.outcome == 'success' || steps.plan.outcome == 'failure') }}
+  run: testform diff -remote -detailed-exitcode
+```
+
+Run `testform init -lock=false` first and provide credentials for both the backend and provider. In 1.1.4, the implicit plan refresh writes remote state; `-refresh=false` avoids that write and compares against the saved state. The separate remote check still runs when the plan fails. Both steps retain their nonzero exit codes.
+
+This gate also blocks intentional additions or changes to test specifications until the saved state matches them. Review your reconciliation process before making the check required.
 

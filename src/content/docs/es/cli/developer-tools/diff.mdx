@@ -8,7 +8,7 @@ testform [opciones globales] diff [opciones]
 
 El comando `testform diff` ejecuta una comparativa directa y de solo lectura entre tus archivos `.feature` locales y el archivo de estado registrado (`testform.state`).
 
-A diferencia de `testform plan` (que consulta las APIs del Provider remoto para detectar drift externo), `testform diff` se ejecuta **100% de forma local e instantánea**, resultando ideal para validaciones rápidas pre-commit y plugins de editores.
+Por defecto, la comparación usa el estado registrado. Un backend remoto sigue requiriendo acceso a ese backend. Agrega `-remote` para comprobar incidencias gestionadas ausentes y diferencias de título o etiquetas en el provider. No compara todos los campos del provider.
 
 ## Opciones del Comando
 
@@ -16,7 +16,9 @@ A diferencia de `testform plan` (que consulta las APIs del Provider remoto para 
 | :--- | :--- | :--- |
 | `-target=address` | — | Limita el cálculo de diferencias a una dirección de recurso específica. |
 | `-no-color` | `false` | Desactiva colores en la consola. |
-| `-json` | `false` | Emite los resultados del diff en formato JSON. |
+| `-remote` | `false` | Compara las incidencias gestionadas con el provider remoto. |
+| `-detailed-exitcode` | `false` | Modo CI: devuelve 2 ante diferencias y 1 si falla la comprobación. Disponible a partir de Testform 1.1.5. |
+| `-interactive` | `false` | Resuelve drift remoto interactivamente; incompatible con `-detailed-exitcode`. |
 
 ## Ejemplo de Ejecución Real
 
@@ -36,7 +38,29 @@ Diff summary: 1 scenario modified, 1 scenario added, 0 scenarios removed.
 
 ## Códigos de Salida
 
-- `0`: Diff completado exitosamente (no se encontraron discrepancias).
-- `1`: Error de lectura de archivos o sintaxis incorrecta.
-- `2`: Se detectaron diferencias entre el código local y el estado.
+Sin `-detailed-exitcode`, las diferencias detectadas no cambian el código de salida. Con esta opción:
+
+- `0`: No se detectaron diferencias en los recursos comprobados.
+- `1`: Falló la comprobación, por ejemplo porque la inicialización del provider o una lectura remota lanzó un error.
+- `2`: Se detectaron diferencias locales o remotas, incluidas incidencias que el provider reporta como ausentes.
+
+Algunos providers devuelven un resultado ausente en lugar de propagar errores de lectura. Esos resultados también bloquean CI con código 2; no prueban que la incidencia haya sido eliminada.
+
+## Bloquear CI ante cambios del plan y drift remoto
+
+Requiere una versión publicada de la CLI que incluya esta opción (1.1.5 o superior):
+
+```yaml
+- name: Check plan
+  id: plan
+  run: testform plan -lock=false -refresh=false -detailed-exitcode
+
+- name: Check remote drift
+  if: ${{ !cancelled() && (steps.plan.outcome == 'success' || steps.plan.outcome == 'failure') }}
+  run: testform diff -remote -detailed-exitcode
+```
+
+Ejecuta primero `testform init -lock=false` y proporciona credenciales para el backend y el provider. En 1.1.4, el refresh implícito del plan escribe el estado remoto; `-refresh=false` evita esa escritura y compara con el estado guardado. La comprobación remota separada sigue ejecutándose cuando falla el plan. Ambos pasos conservan sus códigos de salida distintos de cero.
+
+Este control también bloquea altas o cambios intencionales de especificaciones hasta que coincidan con el estado guardado. Revisa tu proceso de conciliación antes de exigir el check.
 
